@@ -1,14 +1,14 @@
 # Night Shift submission draft
 
-[Live case study](https://redyellowbit.github.io/proof-of-work/) · [Source](https://github.com/RedYellowBit/proof-of-work) · [Checks](https://github.com/RedYellowBit/proof-of-work/actions)
+[Live case studies](https://redyellowbit.github.io/proof-of-work/) · [Source](https://github.com/RedYellowBit/proof-of-work) · [Checks](https://github.com/RedYellowBit/proof-of-work/actions) · [SonarQube Cloud](https://sonarcloud.io/dashboard?id=RedYellowBit_proof-of-work)
 
 **What did you build?** ProofOfWork turns a job description into a small working experiment and a pitch. My example for an AI engineering internship lets a reviewer change a classifier threshold and see exactly which risk flags get missed. The data is synthetic.
 
-**How did you use the tools?** Omega runs five roles with durable handoffs. Tirion developed the evaluator, report formatter, reference oracle and forecast module. Six original tests and six independent checks passed in QuickJS. Codex also helped with research, code, testing and documentation. SonarCloud gate evidence is pending.
+**How did you use the tools?** Omega runs five roles with durable handoffs. Tirion developed the evaluator, outline checker, report formatter, reference oracle and forecast module. QuickJS replays 12 evaluator cases and 8 outline cases. Codex also helped with research, code, testing and documentation. Omega read actual Sonar findings, sent one to Tirion and verified its resolution. Main passed the existing gate with zero open findings on the studio revision.
 
 **What worked and what broke?** Tirion’s headless output worked after interactive profile setup. On a fresh install, direct login needed a provider profile first. With Omega, handling the message envelope took some trial and error. The crash test restored Scout and Architect and retried Builder.
 
-**Overnight evidence.** Review the two local event streams described in PROGRESS.md. Report observation windows, changed inputs, predictions, resolved outcomes, errors and idle gaps separately. Do not add overlapping intervals or claim continuous work. Remove private material before attaching any log.
+**Overnight evidence.** Review runs/submission/evidence.jsonl and runs/submission/morning.md generated from the two streams described in PROGRESS.md. Report observation windows, changed inputs, predictions, resolved outcomes, errors and idle gaps separately. Do not add overlapping intervals or claim continuous work. Check timestamps and private material before attaching the log.
 
 ## Three-minute recording plan
 
@@ -23,8 +23,8 @@ Before submitting, attach the verified SonarCloud link and gate, reviewed log an
 
 ## Social drafts
 
-**X** — I built ProofOfWork for the WeMakeDevs Night Shift hackathon with Sonar Tirion and Future AGI Omega. Try changing a classifier threshold and see which flags it misses. https://redyellowbit.github.io/proof-of-work/
+**X** — I built ProofOfWork for the @WeMakeDevs Night Shift hackathon with Tirion from @SonarSource and Omega from @FutureAGI_. Try changing a classifier threshold and see which flags it misses. https://redyellowbit.github.io/proof-of-work/
 
-**LinkedIn** — I once made a working pitch for a startup. For the WeMakeDevs Night Shift hackathon I built a way to repeat that experiment. ProofOfWork uses Sonar Tirion and Future AGI Omega to turn a role into a tool a hiring team can try. My example explores missed risk flags with synthetic predictions. It passed 12 checks. https://redyellowbit.github.io/proof-of-work/
+**LinkedIn** — I once made a working pitch for a startup. For the @WeMakeDevs Night Shift hackathon I built a way to repeat that experiment. ProofOfWork uses Tirion from @Sonar and Omega from @Future AGI to turn a role into a tool a hiring team can try. My example explores missed risk flags with synthetic predictions. It passed 12 checks. https://redyellowbit.github.io/proof-of-work/
 
 Tag Sonar, Future AGI and WeMakeDevs in both posts before publishing.
