@@ -41,7 +41,10 @@ createServer(async(req,res)=>{
     if(req.headers.host!==host)throw Error()
     const path=req.url
     if(req.method==='GET'){
-      if(path==='/jobs')return send(queue.list())
+      if(path==='/jobs')return send(queue.list().map(row=>{
+        const job=queue.snapshot(row.id)
+        return {...row,title:job.state?.job?.description.slice(0,70),at:job.events[0]?.at}
+      }))
       if(path.startsWith('/jobs/')){
         const job=lookup(path.slice(6))
         const file='runs/'+job.id+'/night/state.json'
@@ -49,7 +52,7 @@ createServer(async(req,res)=>{
         if(study)delete study.seen
         return send({...job,study,morning:job.state?.report?morning(job.state,job.events):null})
       }
-      if(path==='/'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path)){
+      if(path==='/'||path==='/portable.js'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path)){
         const file=path==='/'?'dist/index.html':'dist'+path
         if(!existsSync(file))throw Error()
         res.setHeader('Content-Type',path==='/'?'text/html':path.endsWith('.css')?'text/css':'text/javascript')

@@ -4,9 +4,10 @@
   "description": "",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && node build.mjs",
     "start": "node server.mjs",
-    "run": "node worker.mjs"
+    "run": "node worker.mjs",
+    "demo": "tsc --noEmit && node build.mjs --demo"
   },
   "keywords": [],
   "author": "",

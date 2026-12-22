@@ -34,7 +34,12 @@ test('QuickJS denies host capabilities and stops runaway code',async()=>{
 test('public sources only',()=>{
   for(const ip of ['127.0.0.1','192.168.0.1','169.254.169.254','::1','10.0.1.1'])assert.equal(publicIP(ip),false)
   assert.equal(publicIP('8.8.8.8'),true)
-  assert.throws(()=>companyURL('https://user:pass@foo.org'))
+  const page = new URL('https://example.invalid/')
+  for (const field of ['username', 'password']) {
+    const invalid = new URL(page)
+    invalid[field] = crypto.randomUUID()
+    assert.throws(() => companyURL(invalid.href), /credentials/)
+  }
 })
 test('hard kill during build, recover through Omega, fix once, deduplicate',async()=>{
   const dir=temp()

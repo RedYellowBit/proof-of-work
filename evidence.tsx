@@ -1,0 +1,61 @@
+import {useState} from 'react'
+import quality from './quality.json'
+export const roleLink='https://www.linkedin.com/jobs/view/ai-engineering-and-research-intern-at-domyn-4440447395'
+type Data=any
+export const stamp=(v:string)=>v?new Date(v).toLocaleString():'Pending'
+export function runName(j:Data){
+ if(j.id.startsWith('a23c829b'))return 'Domyn · AI Engineering and Research Intern'
+ if(j.id.startsWith('4e703b4a'))return 'Night Shift · log analyzer (demo)'
+ return j.title||j.state?.job?.description?.slice(0,65)||j.id.slice(0,8)
+}
+export function download(name:string,text:string,type='text/plain'){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}))
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+export async function saveTool(title:string,code:string,initial:Data){
+ const payload=JSON.stringify({title,code,initial}).replaceAll('<','\\u003c')
+ const js=await fetch('./portable.js')
+ if(!js.ok)throw Error()
+ const css=Array.from(document.styleSheets).flatMap(s=>Array.from(s.cssRules,r=>r.cssText)).join('')
+ const bundle=(await js.text()).replace(/<\/script/gi,'<\\/script')
+ download('proof.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'"><title>ProofOfWork</title><style>'+css+'</style><div id="root"></div><script type="application/json" id="payload">'+payload+'</script><script>'+bundle+'</script>','text/html')
+}
+const roles=['scout','architect','builder','reviewer','pitcher']
+function stages(j:Data){
+ return roles.map(role=>({role,steps:j.events.filter((e:Data)=>e.role===role)}))
+}
+export function Quality(){
+ return <div><strong>SonarQube · {quality.status}</strong> {quality.url&&<a href={quality.url}>Main analysis ↗</a>}<small>{quality.at&&stamp(quality.at)} {Object.entries(quality.measures).map(([k,v])=>k+' '+v).join(' · ')}</small></div>
+}
+export function Activity({job,compact=false}:{job:Data,compact?:boolean}){
+ const study=job.study
+ return <section><h2>Pipeline · {job.status}</h2><div className="pipeline">{stages(job).map(({role,steps})=><div key={role}><strong>{role}</strong><small>{steps.at(-1)?.event||'Pending'}</small></div>)}</div>
+ {!compact&&<>{study&&<><h3>Overnight observation</h3><p>{study.checks} snapshots · {study.changes} changed records · {study.checkedRuns} records across overlapping tests · {study.errors} errors</p><p>{stamp(study.firstObserved)} — {stamp(study.lastObserved)}</p><p>{study.failed?'Stopped':study.done?'Closed':'Sampling every three minutes. Unchanged data skips tests.'}</p></>}
+ <h3>Handoffs and recovery</h3>{job.events.map((e:Data,i:number)=><div key={i} className="event"><time>{stamp(e.at)}</time><b>{e.role}</b>{e.event}</div>)}
+ <details><summary>Technical event log</summary><pre>{JSON.stringify(job.events,null,2)}</pre></details></>}</section>
+}
+export function Report({job:j}:{job:Data}){
+ const [message,setMessage]=useState('')
+ const s=j.state, events=j.events, first=events[0].at,last=events.at(-1).at
+ const count=(value:string)=>events.filter((e:Data)=>e.event===value).length
+ const tests=s?.tests?.results??[]
+ const elapsed=Math.round((Date.parse(last)-Date.parse(first))/1000)
+ const repairs=events.filter((e:Data)=>e.role==='builder'&&e.event==='completed').length-1
+ const sections=[
+ ['Assignment',runName(j)+' · '+j.status],
+ ['Run window',stamp(first)+' — '+stamp(last)+' · '+elapsed+' seconds between events, including waits.'],
+ ['Contributions',stages(j).map(({role,steps})=>role+' · '+(steps.at(-1)?.event??'pending')).join('\n')],
+ ['Prototype',s?.build?(j.id.startsWith('a23c829b')?'Risk flag evaluator · synthetic data':s.plan.problem):'Pending'],
+ ['Verification',tests.length?tests.filter((r:Data)=>r.passed).length+' of '+tests.length+' cases passed. '+(j.verifiedAt?'Independent replay '+stamp(j.verifiedAt):''):'Pending'],
+ ['Corrections',count('changes requested')+' change requests · '+Math.max(0,repairs)+' revisions · '+count('attempt failed')+' failed attempts · '+count('recovered')+' recoveries'],
+ ['Repository quality',quality.status+' '+quality.url],
+ ['Limitations',s?.report?.limitations??'Report pending.'],
+ ['Next action',j.status==='verified'?'Review the hiring pitch and approve any sharing manually.':j.status==='blocked'?'Inspect the event log and resolve the blocker.':'Check the latest review before sharing.'],
+ ['Evidence',[s?.source?.url,j.id.startsWith('a23c829b')?roleLink:'','https://github.com/RedYellowBit/proof-of-work',j.id].filter(Boolean).join('\n')]
+ ]
+ if(j.study)sections.splice(6,0,['Overnight study',j.study.checks+' snapshots · '+j.study.checkedRuns+' overlapping records tested · '+j.study.errors+' errors. Observation includes idle time. '+(j.study.analyses[0]?.assessment??'')])
+ const text=['The Morning Proof',...sections.map(([k,v])=>k+'\n'+v)].join('\n\n')
+ return <><div className="actions"><button onClick={()=>window.print()}>Print / PDF</button><button onClick={()=>download('morning-proof.txt',text)}>Download ↓</button><button onClick={()=>navigator.clipboard.writeText(text).then(()=>setMessage('Copied')).catch(()=>setMessage('Use Download instead'))}>Copy report</button>{message}</div>
+ <section className="paper"><small>FIELD NOTES / {stamp(first)}</small><h2>{runName(j)}</h2>{sections.slice(1).map(([k,v])=><div className="line" key={k}><h3>{k}</h3><div>{k==='Repository quality'?<Quality/>:String(v).split('\n').map((line,i)=><p key={i}>{line.startsWith('https://')?<a href={line}>{line}</a>:line}</p>)}</div></div>)}</section></>
+}

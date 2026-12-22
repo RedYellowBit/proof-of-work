@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if command -v gitleaks >/dev/null; then scanner=gitleaks
+elif test -x .tools/scan/gitleaks.exe; then scanner=.tools/scan/gitleaks.exe
+else echo "Install Gitleaks before committing."; exit 1; fi
+"$scanner" git --staged --redact=100 --no-banner --log-level=error
+node security.mjs

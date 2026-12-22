@@ -1,0 +1,426 @@
+{
+  "id": "a23c829b923085f1bb4d7d9f30fe0980152767205173ac4eac5552220b0b6046",
+  "status": "verified",
+  "events": [
+    {
+      "at": "2026-12-22T16:04:31.371Z",
+      "role": "omega",
+      "event": "queued"
+    },
+    {
+      "at": "2026-12-22T16:04:34.302Z",
+      "role": "omega",
+      "event": "started"
+    },
+    {
+      "at": "2026-12-22T16:04:34.409Z",
+      "role": "scout",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:04:45.690Z",
+      "role": "scout",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:04:45.727Z",
+      "role": "architect",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:04:59.453Z",
+      "role": "architect",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:04:59.471Z",
+      "role": "builder",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:05:08.864Z",
+      "role": "builder",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:05:08.880Z",
+      "role": "reviewer",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:05:21.645Z",
+      "role": "reviewer",
+      "event": "approved"
+    },
+    {
+      "at": "2026-12-22T16:05:21.719Z",
+      "role": "pitcher",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:05:28.302Z",
+      "role": "pitcher",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:05:28.320Z",
+      "role": "omega",
+      "event": "verified"
+    }
+  ],
+  "verifiedAt": "2026-12-22T16:06:45.624Z",
+  "state": {
+    "source": {
+      "url": "https://www.domyn.com/",
+      "status": "Retrieved",
+      "at": "2026-12-22T16:04:35.303Z"
+    },
+    "scout": {
+      "brief": "The internship focuses on model experiments and structured financial data. Domyn describes traceability as a priority in financial workflows."
+    },
+    "plan": {
+      "problem": "Overall accuracy can hide missed risk flags. Which threshold catches more flags without flooding a reviewer with false positives?",
+      "contract": "Scores at or above the threshold count as positive. Compare precision, recall and F1 on synthetic predictions."
+    },
+    "build": {
+      "code": "function solve(input){const invalid=()=>({error:'INVALID_INPUT'});const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);const hasKeys=(x,a,b)=>{const keys=Object.keys(x);return keys.length===2&&Object.prototype.hasOwnProperty.call(x,a)&&Object.prototype.hasOwnProperty.call(x,b);};const validNumber=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;if(!isObject(input)||!hasKeys(input,'rows','threshold')||!Array.isArray(input.rows)||input.rows.length===0||!validNumber(input.threshold))return invalid();let tp=0,fp=0,tn=0,fn=0;for(const row of input.rows){if(!isObject(row)||!hasKeys(row,'actual','score')||(row.actual!==0&&row.actual!==1)||!validNumber(row.score))return invalid();if(row.score>=input.threshold){if(row.actual===1)tp++;else fp++;}else{if(row.actual===1)fn++;else tn++;}}const metric=(numerator,denominator)=>denominator===0?0:Math.round(numerator/denominator*10000)/10000;return {tp,fp,tn,fn,precision:metric(tp,tp+fp),recall:metric(tp,tp+fn),f1:metric(2*tp,2*tp+fp+fn)};}"
+    },
+    "tests": {
+      "results": [
+        {
+          "input": {
+            "rows": [
+              {
+                "actual": 1,
+                "score": 0.9
+              },
+              {
+                "actual": 1,
+                "score": 0.2
+              },
+              {
+                "actual": 0,
+                "score": 0.8
+              },
+              {
+                "actual": 0,
+                "score": 0.1
+              },
+              {
+                "actual": 1,
+                "score": 0.7
+              }
+            ],
+            "threshold": 0.5
+          },
+          "expected": {
+            "tp": 2,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "precision": 0.6667,
+            "recall": 0.6667,
+            "f1": 0.6667
+          },
+          "actual": {
+            "tp": 2,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "precision": 0.6667,
+            "recall": 0.6667,
+            "f1": 0.6667
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "rows": [
+              {
+                "actual": 1,
+                "score": 0.5
+              },
+              {
+                "actual": 0,
+                "score": 0.5
+              },
+              {
+                "actual": 0,
+                "score": 0
+              }
+            ],
+            "threshold": 0.5
+          },
+          "expected": {
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1,
+            "f1": 0.6667
+          },
+          "actual": {
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1,
+            "f1": 0.6667
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "rows": [
+              {
+                "actual": 0,
+                "score": 0
+              },
+              {
+                "actual": 1,
+                "score": 0.9
+              }
+            ],
+            "threshold": 1
+          },
+          "expected": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 1,
+            "fn": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0
+          },
+          "actual": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 1,
+            "fn": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "rows": [],
+            "threshold": 0.5
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "rows": [
+              {
+                "actual": 1,
+                "score": 1.1
+              }
+            ],
+            "threshold": 0.5
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "rows": [
+              {
+                "actual": true,
+                "score": 0.5
+              }
+            ],
+            "threshold": 0.5
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "threshold": 0,
+            "rows": [
+              {
+                "actual": 1,
+                "score": 0
+              }
+            ]
+          },
+          "expected": {
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "actual": {
+            "tp": 1,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "threshold": 0,
+            "rows": [
+              {
+                "actual": 1,
+                "score": 0
+              }
+            ],
+            "extra": true
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "threshold": 0,
+            "rows": [
+              {
+                "actual": 1,
+                "score": "0"
+              }
+            ]
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "threshold": 0,
+            "rows": [
+              {
+                "actual": true,
+                "score": 0
+              }
+            ]
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "threshold": 1,
+            "rows": [
+              {
+                "actual": 0,
+                "score": 1
+              },
+              {
+                "actual": 1,
+                "score": 0
+              }
+            ]
+          },
+          "expected": {
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0
+          },
+          "actual": {
+            "tp": 0,
+            "fp": 1,
+            "tn": 0,
+            "fn": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "threshold": 0.6,
+            "rows": [
+              {
+                "actual": 1,
+                "score": 0.6
+              },
+              {
+                "actual": 1,
+                "score": 0
+              },
+              {
+                "actual": 0,
+                "score": 0.3
+              }
+            ]
+          },
+          "expected": {
+            "tp": 1,
+            "tn": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6667
+          },
+          "actual": {
+            "tp": 1,
+            "fp": 0,
+            "tn": 1,
+            "fn": 1,
+            "precision": 1,
+            "recall": 0.5,
+            "f1": 0.6667
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "review": {
+      "approved": true,
+      "findings": "The reviewer approved six synthetic checks. A separate QuickJS replay included six additional edge cases."
+    },
+    "report": {
+      "pitch": "I built a small evaluation tool for Domyn’s AI Engineering and Research internship. Move the threshold to see which risk flags a classifier misses and how precision changes. I would use this experiment to discuss the cost of false negatives before comparing models on representative data.",
+      "limitations": "Synthetic predictions only. This evaluates outputs, not a trained model. No Domyn data, affiliation or deployment. The posting may have closed."
+    }
+  }
+}
