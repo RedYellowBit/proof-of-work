@@ -9,6 +9,7 @@ const demo=__DEMO__, primary=example.id
 const nav=['Overview','New assignment','Workspace','Activity','Reports','History']
 const tabs=['Research','Problem','Prototype','Verification','Pitch']
 async function api(path:string,body?:Data){
+ if(!['/jobs','/retry','/preview'].includes(path)&&!/^\/jobs\/[a-f0-9]{64}$/.test(path))throw Error('Invalid assignment')
  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
  if(!r.ok)throw Error('Request failed. Check the job, profile and public HTTPS address.')
  return r.json()
@@ -34,7 +35,7 @@ function Form({created}:{created:(id:string)=>void}){
  <label>Skills and relevant projects<textarea required maxLength={12000} name="profile" placeholder="Example: Python, React, a support ticket classifier. Include only claims you can back up."/></label>
  <label>Company page · optional<input type="url" name="url" pattern="https://.+" placeholder="https://www.domyn.com/"/></label>
  <p>Public HTTPS only, without queries or credentials. Tirion sends this brief and the page excerpt to ChatGPT. Omit sensitive information. No applications are sent.</p>
- <button className="accent" disabled={busy}>Start assignment →</button><p role="alert">{error}</p></form>
+ <button type="submit" className="accent" disabled={busy}>Start assignment →</button><p role="alert">{error}</p></form>
 }
 function Workspace({job,tab,setTab}:{job:Data,tab:string,setTab:(s:string)=>void}){
  const s=job.state,dom=job.id===primary

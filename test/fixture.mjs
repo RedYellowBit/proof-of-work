@@ -8,7 +8,7 @@ export async function fixture(role,prompt){
   return {pitch:'Prototype',limitations:'Numbers only'}
 }
 if(process.argv[2]==='interrupt'){
-  const store=open(process.argv[3])
+  const store=open()
   store.enqueue(job)
   await store.drain((role,prompt)=>{
     if(role==='builder')process.kill(process.pid,'SIGKILL')

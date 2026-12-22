@@ -19,7 +19,8 @@ function supervise(){
 setInterval(supervise,5000)
 supervise()
 async function body(req){
-  if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')throw Error()
+  const origin=new URL(req.headers.origin)
+  if(origin.host!==host||origin.protocol!=='http:'||req.headers['content-type']!=='application/json')throw Error()
   let data=''
   req.setEncoding('utf8')
   for await(const chunk of req){data+=chunk;if(data.length>50000)throw Error()}
@@ -81,4 +82,4 @@ createServer(async(req,res)=>{
     }
     res.writeHead(404).end()
   }catch{res.writeHead(400).end('{"error":"Check input, URL or prototype execution."}')}
-}).listen(4188,'127.0.0.1',()=>console.log('http://'+host))
+}).listen(4188,'127.0.0.1',()=>console.log('Studio listening on loopback',host))

@@ -18,7 +18,7 @@ export function tirion(prompt,dir){
     child.stdin.on('error',()=>{})
     child.on('close',status=>{
       if(status!==0) return reject(Error('Tirion failed. Check ChatGPT login, quota and CLI flags.'))
-      try { resolve(JSON.parse(output.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,''))) }
+      try { resolve(JSON.parse(output.trim().replace(/^\x60{3}(?:json)?|\x60{3}$/gi,'').trim())) }
       catch { reject(Error('Tirion did not return JSON')) }
     })
     child.stdin.end(prompt)

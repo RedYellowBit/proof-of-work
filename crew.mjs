@@ -7,7 +7,7 @@ const roles={
   scout:'Extract requirements, supported profile matches, company evidence and unknowns. Cite short exact excerpts with source names. Use only supplied sources. Return {"brief":"..."}.',
   architect:'Scope one original, useful interactive data tool solving a concrete hiring need. No product clones. Specify a pure synchronous JSON input to JSON output function. Provide at least 3 distinct exact acceptance cases including edge cases. Return {"problem":"...","contract":"...","cases":[{"input":...,"expected":...}]}',
   builder:'Implement the contract from scratch. Return {"code":"function solve(input){...}"} as a standalone JavaScript function expression without imports, IO, promises, eval or markdown. Generalize beyond tests. Address any prior review.',
-  reviewer:'Inspect implementation, evidence and observed tests. Identify concrete bugs, hardcoding and unsafe assumptions. Return {"approved":boolean,"findings":"..."}. Approve only if contract holds and tests pass.',
+  reviewer:'Assess ONLY executable code against the data contract and measured tests. Pitcher runs later, so pitch, résumé, screen and reporting requirements are outside your scope. Reject bugs, hardcoding or unsafe assumptions. Return {"approved":boolean,"findings":"..."}. Approve when contract holds and tests pass.',
   pitcher:'Draft a short personalized hiring pitch grounded only in supplied skills and verified prototype evidence. Distinguish hypotheses, gaps, failed checks and actual results. No invented impact, deployment or metrics. Return {"pitch":"...","limitations":"..."}.'
 }
 function validText(value,max=12000){return typeof value==='string'&&value.trim().length>0&&value.length<=max}

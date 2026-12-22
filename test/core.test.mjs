@@ -7,7 +7,13 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {open} from '../store.mjs'
 import {execute} from '../review.mjs'
-import {publicIP,companyURL} from '../research.mjs'
+import {publicIP,companyURL,visibleText,research} from '../research.mjs'
+test('discard active website content, bound excerpts, reject local URLs',async()=>{
+  assert.equal(visibleText('<script>skip()</script><p>A &amp; B</p><style>hidden</style>'),'A & B')
+  assert.equal(visibleText('x'.repeat(5000)).length,4500)
+  for(const url of ['http://example.org','https://localhost','https://127.1','https://example.org:9999','https://example.org?q=1'])assert.throws(()=>companyURL(url))
+  assert.equal((await research('')).status,'No URL supplied')
+})
 import {fixture,job} from './fixture.mjs'
 import {oracle} from '../oracle.mjs'
 import {morning} from '../morning.mjs'
@@ -43,9 +49,9 @@ test('public sources only',()=>{
 })
 test('hard kill during build, recover through Omega, fix once, deduplicate',async()=>{
   const dir=temp()
-  const child=spawnSync(process.execPath,[fileURLToPath(new URL('./fixture.mjs',import.meta.url)),'interrupt',dir],{timeout:30000})
+  const child=spawnSync(process.execPath,[fileURLToPath(new URL('./fixture.mjs',import.meta.url)),'interrupt'],{cwd:dir,timeout:30000})
   assert.notEqual(child.status,0)
-  const db=open(dir)
+  const db=open(join(dir,'runs'))
   const id=db.enqueue(job)
   assert.equal(db.snapshot(id).status,'running',child.stderr.toString())
   const calls=[]

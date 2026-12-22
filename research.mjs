@@ -1,6 +1,19 @@
 import {resolve4} from 'node:dns/promises'
 import {get} from 'node:https'
 import {isIP} from 'node:net'
+import {Parser} from 'htmlparser2'
+
+export function visibleText(html){
+  const excluded=new Set(['script','style','iframe','noscript','template','svg'])
+  let depth=0,text=''
+  const parser=new Parser({
+    onopentag(name){if(excluded.has(name))depth++},
+    onclosetag(name){if(excluded.has(name))depth--},
+    ontext(chunk){if(!depth&&text.length<18000)text+=' '+chunk}
+  })
+  parser.end(html)
+  return text.replace(/\s+/g,' ').trim().slice(0,4500)
+}
 
 export function publicIP(ip) {
   if(isIP(ip)!==4) return false
@@ -31,8 +44,7 @@ export async function research(value){
         let html=''
         res.setEncoding('utf8')
         res.on('data',s=>{html+=s;if(html.length>750000){res.destroy();reject(Error())}})
-        res.on('end',()=>resolve(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
-          .replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,4500)))
+        res.on('end',()=>resolve(visibleText(html)))
       })
       request.on('error',reject)
     })
