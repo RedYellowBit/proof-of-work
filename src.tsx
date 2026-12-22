@@ -99,7 +99,7 @@ function App(){
  {page==='History'&&<List jobs={jobs} choose={choose} search/>}
  {['Workspace','Activity','Reports'].includes(page)&&<>
  {jobs.length>1&&<select aria-label="Current assignment" value={id} onChange={e=>select(e.target.value)}>{jobs.map(j=><option key={j.id} value={j.id}>{runName(j)}</option>)}</select>}
- {job?.status==='blocked'&&<button onClick={()=>api('/retry',{id}).catch(()=>warn('Retry unavailable'))}>Retry within budget</button>}
+ {!demo&&job?.status==='blocked'&&<button onClick={()=>api('/retry',{id}).catch(()=>warn('Retry unavailable'))}>Retry within budget</button>}
  {!job?<p>{jobs.length?'Loading assignment…':'Start a new assignment to see results.'}</p>:<>
  {page==='Workspace'&&<Workspace key={id} job={job} tab={tab} setTab={setTab}/>}
  {page==='Activity'&&<Activity job={job}/>}

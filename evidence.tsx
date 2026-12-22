@@ -22,6 +22,14 @@ export async function saveTool(title:string,code:string,initial:Data){
  download('proof.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'"><title>ProofOfWork</title><style>'+css+'</style><div id="root"></div><script type="application/json" id="payload">'+payload+'</script><script>'+bundle+'</script>','text/html')
 }
 const roles=['scout','architect','builder','reviewer','pitcher']
+function experimentText(x:Data){
+  const status=x.failed?'Stopped':x.done?'Completed':'Collecting outcomes'
+  return [status+' · '+stamp(x.firstObserved)+' — '+stamp(x.lastObserved),
+    x.cycles+' observations · '+x.pending+' pending · '+x.labels+' labeled · '+x.failures+' failed cycles',
+    x.live?'Prospective recall '+x.live.recall+' · precision '+x.live.precision+' · F1 '+x.live.f1:'Metrics pending completed predictions.',
+    'Public CI outcomes exercise the evaluator. They provide no evidence of financial accuracy. Sampling time includes waits.',
+    x.reports[0]?.summary].filter(Boolean).join('\n')
+}
 function stages(j:Data){
  return roles.map(role=>({role,steps:j.events.filter((e:Data)=>e.role===role)}))
 }
@@ -32,6 +40,7 @@ export function Activity({job,compact=false}:{job:Data,compact?:boolean}){
  const study=job.study
  return <section><h2>Pipeline · {job.status}</h2><div className="pipeline">{stages(job).map(({role,steps})=><div key={role}><strong>{role}</strong><small>{steps.at(-1)?.event||'Pending'}</small></div>)}</div>
  {!compact&&<>{study&&<><h3>Overnight observation</h3><p>{study.checks} snapshots · {study.changes} changed records · {study.checkedRuns} records across overlapping tests · {study.errors} errors</p><p>{stamp(study.firstObserved)} — {stamp(study.lastObserved)}</p><p>{study.failed?'Stopped':study.done?'Closed':'Sampling every three minutes. Unchanged data skips tests.'}</p></>}
+ {job.experiment&&<><h3>Prospective validation</h3><pre>{experimentText(job.experiment)}</pre></>}
  <h3>Handoffs and recovery</h3>{job.events.map((e:Data,i:number)=><div key={i} className="event"><time>{stamp(e.at)}</time><b>{e.role}</b>{e.event}</div>)}
  <details><summary>Technical event log</summary><pre>{JSON.stringify(job.events,null,2)}</pre></details></>}</section>
 }
@@ -48,13 +57,15 @@ export function Report({job:j}:{job:Data}){
  ['Contributions',stages(j).map(({role,steps})=>role+' · '+(steps.at(-1)?.event??'pending')).join('\n')],
  ['Prototype',s?.build?(j.id.startsWith('a23c829b')?'Risk flag evaluator · synthetic data':s.plan.problem):'Pending'],
  ['Verification',tests.length?tests.filter((r:Data)=>r.passed).length+' of '+tests.length+' cases passed. '+(j.verifiedAt?'Independent replay '+stamp(j.verifiedAt):''):'Pending'],
- ['Corrections',count('changes requested')+' change requests · '+Math.max(0,repairs)+' revisions · '+count('attempt failed')+' failed attempts · '+count('recovered')+' recoveries'],
+ ['Corrections',count('changes requested')+' change requests · '+Math.max(0,repairs)+' revisions · '+(count('attempt failed')+count('check Tirion login or quota'))+' failed attempts · '+count('recovered')+' recoveries'],
  ['Repository quality',quality.status+' '+quality.url],
  ['Limitations',s?.report?.limitations??'Report pending.'],
- ['Next action',j.status==='verified'?'Review the hiring pitch and approve any sharing manually.':j.status==='blocked'?'Inspect the event log and resolve the blocker.':'Check the latest review before sharing.'],
+ ['Pending approvals','No applications or messages sent. Sharing requires your review.'],
+ ['Next action',j.status==='verified'?'Review the hiring pitch before sharing.':j.status==='blocked'?'Inspect the event log and resolve the blocker.':'Check the latest review before sharing.'],
  ['Evidence',[s?.source?.url,j.id.startsWith('a23c829b')?roleLink:'','https://github.com/RedYellowBit/proof-of-work',j.id].filter(Boolean).join('\n')]
  ]
  if(j.study)sections.splice(6,0,['Overnight study',j.study.checks+' snapshots · '+j.study.checkedRuns+' overlapping records tested · '+j.study.errors+' errors. Observation includes idle time. '+(j.study.analyses[0]?.assessment??'')])
+ if(j.experiment)sections.splice(6,0,['Prospective study',experimentText(j.experiment)])
  const text=['The Morning Proof',...sections.map(([k,v])=>k+'\n'+v)].join('\n\n')
  return <><div className="actions"><button onClick={()=>window.print()}>Print / PDF</button><button onClick={()=>download('morning-proof.txt',text)}>Download ↓</button><button onClick={()=>navigator.clipboard.writeText(text).then(()=>setMessage('Copied')).catch(()=>setMessage('Use Download instead'))}>Copy report</button>{message}</div>
  <section className="paper"><small>FIELD NOTES / {stamp(first)}</small><h2>{runName(j)}</h2>{sections.slice(1).map(([k,v])=><div className="line" key={k}><h3>{k}</h3><div>{k==='Repository quality'?<Quality/>:String(v).split('\n').map((line,i)=><p key={i}>{line.startsWith('https://')?<a href={line}>{line}</a>:line}</p>)}</div></div>)}</section></>

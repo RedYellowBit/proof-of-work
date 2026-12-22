@@ -1,25 +1,30 @@
-# Night Shift handoff
+# Night Shift submission draft
 
-**What did you build?** ProofOfWork turns a hiring brief into an executable data tool, tests, a pitch and a morning report. A reviewer can try another input and inspect failed checks.
+[Live case study](https://redyellowbit.github.io/proof-of-work/) · [Source](https://github.com/RedYellowBit/proof-of-work) · [Checks](https://github.com/RedYellowBit/proof-of-work/actions)
 
-**What did Tirion do?** It authored the morning report formatter and separate reference oracle. It also implemented the log-gap tool and fixed it after review. Keep a recording of real Tirion development. Disclose Codex as described in README.
+**What did you build?** ProofOfWork turns a job description into a small working experiment and a pitch. My example for an AI engineering internship lets a reviewer change a classifier threshold and see exactly which risk flags get missed. The data is synthetic.
 
-**What did Omega do?** It ran the five agent workflow with durable application checkpoints and a separate field study. Show actual logs, gaps and errors. Use only measured durations. Do not claim qualification before reviewing the final log and gate.
+**How did you use the tools?** Omega runs five roles with durable handoffs. Tirion developed the evaluator, report formatter, reference oracle and forecast module. Six original tests and six independent checks passed in QuickJS. Codex also helped with research, code, testing and documentation. SonarCloud gate evidence is pending.
 
-**Feedback draft.** Tirion headless worked with a ChatGPT profile after interactive setup. Fresh installs needed a provider before direct login. Omega handed off structured results successfully. A simpler documented example of custom CLI providers and their nested message envelopes would help.
+**What worked and what broke?** Tirion’s headless output worked after interactive profile setup. On a fresh install, direct login needed a provider profile first. With Omega, handling the message envelope took some trial and error. The crash test restored Scout and Architect and retried Builder.
 
-## Demo under three minutes
-- 0–30 seconds. Show the brief and real Tirion contribution.
-- 30–70. Show the Omega timeline, reviewer correction and executable preview.
-- 70–110. Demonstrate a worker stop and restart with checkpoint restoration. Identify any fixture demonstration explicitly.
-- 110–145. Show the measured observation window and changed snapshots. Explain any missing data.
-- 145–175. Show the pitch, limitations, repository and actual Sonar gate.
+**Overnight evidence.** Review the two local event streams described in PROGRESS.md. Report observation windows, changed inputs, predictions, resolved outcomes, errors and idle gaps separately. Do not add overlapping intervals or claim continuous work. Remove private material before attaching any log.
 
-Before submitting, check [the rules](https://www.wemakedevs.org/hackathons/nightshift), attach the public repo, verified Sonar link, reviewed log and video, and complete organizer feedback. Social posts and stars are manual.
+## Three-minute recording plan
 
-## Draft posts
-**X** — Don't just send a résumé. Send proof. I built ProofOfWork for Night Shift with Sonar Tirion and Future AGI Omega. Enter a job brief, try the prototype, inspect the tests. https://github.com/RedYellowBit/proof-of-work
+- 0–25s. Show the listing and the experiment question.
+- 25–55s. Record real Tirion development without account details. Show the Omega handoff timeline.
+- 55–95s. Change the threshold from 0.50 to 0.95, replay, then open Verification.
+- 95–125s. Show a worker interrupted and resumed. Label the fixture test if used.
+- 125–155s. Show timestamped overnight observations, failed attempts and the gate if confirmed.
+- 155–175s. Open The Morning Proof and download the standalone tool.
 
-**LinkedIn** — For the WeMakeDevs Night Shift hackathon I built ProofOfWork. My demo took a log-analysis brief, generated an executable tool and revised it after review. Five acceptance cases passed. The most useful output is the evidence a hiring team can inspect, including limitations. https://github.com/RedYellowBit/proof-of-work
+Before submitting, attach the verified SonarCloud link and gate, reviewed log and video. Complete the [organizer feedback and submission steps](https://www.wemakedevs.org/hackathons/nightshift). No automatic posting.
+
+## Social drafts
+
+**X** — I built ProofOfWork for the WeMakeDevs Night Shift hackathon with Sonar Tirion and Future AGI Omega. Try changing a classifier threshold and see which flags it misses. https://redyellowbit.github.io/proof-of-work/
+
+**LinkedIn** — I once made a working pitch for a startup. For the WeMakeDevs Night Shift hackathon I built a way to repeat that experiment. ProofOfWork uses Sonar Tirion and Future AGI Omega to turn a role into a tool a hiring team can try. My example explores missed risk flags with synthetic predictions. It passed 12 checks. https://redyellowbit.github.io/proof-of-work/
 
 Tag Sonar, Future AGI and WeMakeDevs in both posts before publishing.

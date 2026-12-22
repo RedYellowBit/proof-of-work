@@ -50,7 +50,12 @@ createServer(async(req,res)=>{
         const file='runs/'+job.id+'/night/state.json'
         const study=existsSync(file)?JSON.parse(readFileSync(file)):undefined
         if(study)delete study.seen
-        return send({...job,study,morning:job.state?.report?morning(job.state,job.events):null})
+        let experiment
+        if(job.id==='a23c829b923085f1bb4d7d9f30fe0980152767205173ac4eac5552220b0b6046'&&existsSync('runs/experiment/state.json')){
+          const {firstObserved,lastObserved,cycles,failures,live,labels,pending,reports,done,failed}=JSON.parse(readFileSync('runs/experiment/state.json'))
+          experiment={firstObserved,lastObserved,cycles,failures,live,labels:labels.length,pending:Object.keys(pending).length,reports,done,failed}
+        }
+        return send({...job,study,experiment,morning:job.state?.report?morning(job.state,job.events):null})
       }
       if(path==='/'||path==='/portable.js'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path)){
         const file=path==='/'?'dist/index.html':'dist'+path
