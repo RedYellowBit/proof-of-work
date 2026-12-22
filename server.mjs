@@ -1,0 +1,76 @@
+import {createServer} from 'node:http'
+import {readFileSync,existsSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import {open} from './store.mjs'
+import {execute} from './review.mjs'
+import {morning} from './morning.mjs'
+
+const host='127.0.0.1:4188'
+const queue=open()
+let child,failures=0
+function supervise(){
+  if(child||failures>=3||!queue.list().some(j=>['running','queued'].includes(j.status)))return
+  child=spawn(process.execPath,['worker.mjs'],{windowsHide:true,stdio:'inherit'})
+  child.on('exit',code=>{
+    child=null
+    failures=code===0?0:failures+1
+  })
+}
+setInterval(supervise,5000)
+supervise()
+async function body(req){
+  if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')throw Error()
+  let data=''
+  req.setEncoding('utf8')
+  for await(const chunk of req){data+=chunk;if(data.length>50000)throw Error()}
+  return JSON.parse(data)
+}
+function lookup(id){
+  if(!/^[a-f0-9]{64}$/.test(id))throw Error()
+  const job=queue.snapshot(id)
+  if(!job)throw Error()
+  return job
+}
+createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store')
+  res.setHeader('X-Content-Type-Options','nosniff')
+  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+  res.setHeader('Content-Type','application/json')
+  const send=data=>res.end(JSON.stringify(data))
+  try{
+    if(req.headers.host!==host)throw Error()
+    const path=req.url
+    if(req.method==='GET'){
+      if(path==='/jobs')return send(queue.list())
+      if(path.startsWith('/jobs/')){
+        const job=lookup(path.slice(6))
+        const file='runs/'+job.id+'/night/state.json'
+        const study=existsSync(file)?JSON.parse(readFileSync(file)):undefined
+        if(study)delete study.seen
+        return send({...job,study,morning:job.state?.report?morning(job.state,job.events):null})
+      }
+      if(path==='/'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path)){
+        const file=path==='/'?'dist/index.html':'dist'+path
+        if(!existsSync(file))throw Error()
+        res.setHeader('Content-Type',path==='/'?'text/html':path.endsWith('.css')?'text/css':'text/javascript')
+        return res.end(readFileSync(file))
+      }
+    }
+    if(req.method==='POST'){
+      const input=await body(req)
+      if(path==='/jobs'||path==='/retry'){
+        const id=path==='/jobs'?queue.enqueue(input):lookup(input.id).id
+        if(path==='/retry')queue.retry(id)
+        failures=0
+        supervise()
+        return send({id})
+      }
+      if(path==='/preview'){
+        const job=lookup(input.id)
+        if(!job.state?.build)throw Error()
+        return send({output:await execute(job.state.build.code,input.value)})
+      }
+    }
+    res.writeHead(404).end()
+  }catch{res.writeHead(400).end('{"error":"Check input, URL or prototype execution."}')}
+}).listen(4188,'127.0.0.1',()=>console.log('http://'+host))

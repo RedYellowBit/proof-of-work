@@ -1,0 +1,86 @@
+import {mkdirSync,writeFileSync,renameSync} from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+import {createHash} from 'node:crypto'
+import {join} from 'node:path'
+import {run,validate} from './crew.mjs'
+
+export function open(root='runs'){
+  mkdirSync(root,{recursive:true})
+  const db=new DatabaseSync(join(root,'queue.sqlite'))
+  db.exec(`PRAGMA busy_timeout=5000;
+  CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, job TEXT, status TEXT, result TEXT);
+  CREATE TABLE IF NOT EXISTS steps(id TEXT,n INTEGER,tries INTEGER,value TEXT,PRIMARY KEY(id,n));
+  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,id TEXT,at TEXT,role TEXT,event TEXT);`)
+  function log(id,role,event){
+    db.prepare('INSERT INTO events(id,at,role,event) VALUES(?,?,?,?)').run(id,new Date().toISOString(),role,event)
+    console.log(new Date().toISOString(),id.slice(0,8),role,event)
+  }
+  function enqueue(input){
+    const job=JSON.stringify(validate(input))
+    const id=createHash('sha256').update('v1'+job).digest('hex')
+    if(db.prepare("INSERT OR IGNORE INTO jobs VALUES(?,?,'queued',NULL)").run(id,job).changes)log(id,'omega','queued')
+    return id
+  }
+  const events=id=>db.prepare('SELECT at,role,event FROM events WHERE id=? ORDER BY seq').all(id)
+  function snapshot(id){
+    const row=db.prepare('SELECT * FROM jobs WHERE id=?').get(id)
+    if(!row)return null
+    const latest=db.prepare('SELECT value FROM steps WHERE id=? AND value IS NOT NULL ORDER BY n DESC LIMIT 1').get(id)
+    return {id,status:row.status,state:JSON.parse(row.result||latest?.value||'null'),events:events(id)}
+  }
+  function exportLog(id){
+    const path=join(root,id,'events.jsonl')
+    writeFileSync(path+'.tmp',events(id).map(e=>JSON.stringify({id,...e})).join('\n')+'\n')
+    renameSync(path+'.tmp',path)
+  }
+  async function processJob({id,job,status},ask){
+    const dir=join(root,id)
+    mkdirSync(dir,{recursive:true})
+    db.prepare("UPDATE jobs SET status='running' WHERE id=?").run(id)
+    log(id,'omega',status==='running'?'recovered':'started')
+    async function once(n,role,work,state){
+      const prior=db.prepare('SELECT * FROM steps WHERE id=? AND n=?').get(id,n)
+      if(prior?.value){log(id,role,'checkpoint restored');return JSON.parse(prior.value)}
+      if(state.review?.approved&&role!=='pitcher')return state
+      for(let attempt=(prior?.tries||0)+1;attempt<=3;attempt++){
+        db.prepare('INSERT OR REPLACE INTO steps VALUES(?,?,?,NULL)').run(id,n,attempt)
+        log(id,role,'attempt '+attempt)
+        exportLog(id)
+        try{
+          const value=await work()
+          db.prepare('UPDATE steps SET value=? WHERE id=? AND n=?').run(JSON.stringify(value),id,n)
+          log(id,role,role==='reviewer'?(value.review.approved?'approved':'changes requested'):'completed')
+          exportLog(id)
+          return value
+        }catch(e){
+          log(id,role,e.message.startsWith('Tirion failed')?'check Tirion login or quota':'attempt failed')
+          if(e.message.startsWith('Tirion failed')||e.message==='Tirion unavailable') throw e
+        }
+      }
+      throw Error('Retry budget exhausted')
+    }
+    try{
+      const result=await run(JSON.parse(job),{dir,once},ask)
+      writeFileSync(join(dir,'prototype.js'),result.build.code)
+      writeFileSync(join(dir,'report.json'),JSON.stringify(result,null,2))
+      const outcome=result.review.approved?'verified':'needs-work'
+      db.prepare('UPDATE jobs SET status=?,result=? WHERE id=?').run(outcome,JSON.stringify(result),id)
+      log(id,'omega',outcome)
+    } catch(e){
+      db.prepare("UPDATE jobs SET status='blocked' WHERE id=?").run(id)
+      log(id,'omega','blocked')
+      throw e
+    } finally {exportLog(id)}
+  }
+  async function drain(ask){
+    const lock=new DatabaseSync(join(root,'worker.sqlite'))
+    try{
+      lock.exec('BEGIN IMMEDIATE')
+      let row
+      while((row=db.prepare("SELECT * FROM jobs WHERE status IN ('running','queued') ORDER BY rowid LIMIT 1").get()))await processJob(row,ask)
+    } finally {lock.close()}
+  }
+  function retry(id){db.prepare("UPDATE jobs SET status='queued' WHERE status='blocked' AND id=?").run(id)}
+  const list=()=>db.prepare('SELECT id,status FROM jobs ORDER BY rowid DESC').all()
+  return {enqueue,snapshot,drain,retry,list,close:()=>db.close()}
+}
