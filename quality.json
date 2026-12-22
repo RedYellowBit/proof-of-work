@@ -1,14 +1,55 @@
 {
   "url": "https://sonarcloud.io/dashboard?id=RedYellowBit_proof-of-work",
-  "status": "NONE",
-  "at": "2026-12-22T16:21:30+0000",
+  "status": "OK",
+  "at": "2026-12-22T16:30:39+0000",
   "measures": {
-    "bugs": "1",
+    "bugs": "0",
     "duplicated_lines_density": "0.0",
-    "code_smells": "3",
-    "ncloc": "1718",
-    "vulnerabilities": "14",
+    "code_smells": "0",
+    "ncloc": "1753",
+    "vulnerabilities": "0",
     "security_hotspots": "0"
   },
-  "conditions": []
+  "conditions": [
+    {
+      "status": "OK",
+      "metricKey": "new_reliability_rating",
+      "comparator": "GT",
+      "periodIndex": 1,
+      "errorThreshold": "1",
+      "actualValue": "1"
+    },
+    {
+      "status": "OK",
+      "metricKey": "new_security_rating",
+      "comparator": "GT",
+      "periodIndex": 1,
+      "errorThreshold": "1",
+      "actualValue": "1"
+    },
+    {
+      "status": "OK",
+      "metricKey": "new_maintainability_rating",
+      "comparator": "GT",
+      "periodIndex": 1,
+      "errorThreshold": "1",
+      "actualValue": "1"
+    },
+    {
+      "status": "OK",
+      "metricKey": "new_duplicated_lines_density",
+      "comparator": "GT",
+      "periodIndex": 1,
+      "errorThreshold": "3",
+      "actualValue": "0.0"
+    },
+    {
+      "status": "OK",
+      "metricKey": "new_security_hotspots_reviewed",
+      "comparator": "LT",
+      "periodIndex": 1,
+      "errorThreshold": "100",
+      "actualValue": "100.0"
+    }
+  ]
 }

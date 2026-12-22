@@ -3,6 +3,7 @@ import {evaluate} from './runner.mjs'
 type Value=any
 const metrics:Record<string,string>={tp:'Correct flags',fp:'False alarms',tn:'Correct clears',fn:'Missed flags',f1:'F1 score',precision:'Precision',recall:'Recall'}
 function Editor({value,change,label}:{value:Value,change:(x:Value)=>void,label:string}){
+  if(typeof value==='boolean')return <label><input type="checkbox" checked={value} onChange={e=>change(e.target.checked)}/>{label}</label>
   if(Array.isArray(value))return <div>{value.map((v,i)=><div className="row" key={i}><Editor label={label+' '+(i+1)} value={v} change={x=>change(value.with(i,x))}/><button aria-label={'Remove row '+(i+1)} disabled={value.length===1} onClick={()=>change(value.filter((_,j)=>j!==i))}>−</button></div>)}<button onClick={()=>change([...value,structuredClone(value.at(-1)??'')])}>+ Add row</button></div>
   if(value&&typeof value==='object')return <div className="fields">{Object.entries(value).map(([k,v])=><Editor key={k} label={k} value={v} change={x=>change({...value,[k]:x})}/>)}</div>
   return <label>{label.replaceAll('_',' ')}<input type={typeof value==='number'?'number':'text'} value={String(value??'')} onChange={e=>change(typeof value==='number'?Number(e.target.value):e.target.value)}/></label>
@@ -32,6 +33,9 @@ export function Prototype({code,initial,run}:{code:string,initial:Value,run?:(in
         <td>{r.score>=input.threshold?(r.actual?'Flag':'False alarm'):(r.actual?'Miss':'Clear')}</td><td><button aria-label={'Remove row '+(i+1)} disabled={rows.length===1} onClick={()=>edit({...input,rows:rows.filter((_:Value,j:number)=>j!==i)})}>−</button></td></tr>)}</tbody></table>
       <button onClick={()=>edit({...input,rows:[...rows,{actual:1,score:0.5}]})}>+ Add row</button></>:<Editor label="Input" value={input} change={edit}/>}
     <div className="actions"><button className="accent" onClick={calculate}>Run prototype ↗</button><button onClick={()=>edit(initial)}>Reset inputs</button></div>
-    <div aria-live="polite">{error||<Results value={output}/>}</div>
+    <div aria-live="polite">{error||(output?.skipped&&output?.blank?<div><h3>Outline review</h3>
+    <p>{output.count} headings checked</p>
+    <p>Skipped levels at positions · {output.skipped.join(', ')||'None'}</p>
+    <p>Blank titles at positions · {output.blank.join(', ')||'None'}</p></div>:<Results value={output}/>)}</div>
   </div>
 }

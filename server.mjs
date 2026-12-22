@@ -32,6 +32,18 @@ function lookup(id){
   if(!job)throw Error()
   return job
 }
+function assignment(id){
+  const job=lookup(id)
+        const file='runs/'+job.id+'/night/state.json'
+        const study=existsSync(file)?JSON.parse(readFileSync(file)):undefined
+        if(study)delete study.seen
+        let experiment
+        if(job.id==='a23c829b923085f1bb4d7d9f30fe0980152767205173ac4eac5552220b0b6046'&&existsSync('runs/experiment/state.json')){
+          const {firstObserved,lastObserved,cycles,failures,live,labels,pending,reports,done,failed}=JSON.parse(readFileSync('runs/experiment/state.json'))
+          experiment={firstObserved,lastObserved,cycles,failures,live,labels:labels.length,pending:Object.keys(pending).length,reports,done,failed}
+        }
+          return {...job,study,experiment,morning:job.state?.report?morning(job.state,job.events):null}
+}
 createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -46,27 +58,17 @@ createServer(async(req,res)=>{
         const job=queue.snapshot(row.id)
         return {...row,title:job.state?.job?.description.slice(0,70),at:job.events[0]?.at}
       }))
-      if(path.startsWith('/jobs/')){
-        const job=lookup(path.slice(6))
-        const file='runs/'+job.id+'/night/state.json'
-        const study=existsSync(file)?JSON.parse(readFileSync(file)):undefined
-        if(study)delete study.seen
-        let experiment
-        if(job.id==='a23c829b923085f1bb4d7d9f30fe0980152767205173ac4eac5552220b0b6046'&&existsSync('runs/experiment/state.json')){
-          const {firstObserved,lastObserved,cycles,failures,live,labels,pending,reports,done,failed}=JSON.parse(readFileSync('runs/experiment/state.json'))
-          experiment={firstObserved,lastObserved,cycles,failures,live,labels:labels.length,pending:Object.keys(pending).length,reports,done,failed}
-        }
-        return send({...job,study,experiment,morning:job.state?.report?morning(job.state,job.events):null})
-      }
-      if(path==='/'||path==='/portable.js'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path)){
+      if(path.startsWith('/jobs/'))return send(assignment(path.slice(6)))
+      if(path==='/'||path==='/portable.js'||/^\/assets\/[\w.-]+\.(js|css|woff2)$/.test(path)){
         const file=path==='/'?'dist/index.html':'dist'+path
         if(!existsSync(file))throw Error()
-        res.setHeader('Content-Type',path==='/'?'text/html':path.endsWith('.css')?'text/css':'text/javascript')
+        res.setHeader('Content-Type',path==='/'?'text/html':path.endsWith('.css')?'text/css':path.endsWith('.woff2')?'font/woff2':'text/javascript')
         return res.end(readFileSync(file))
       }
     }
     if(req.method==='POST'){
       const input=await body(req)
+      if(path==='/assignment')return send(assignment(input.id))
       if(path==='/jobs'||path==='/retry'){
         const id=path==='/jobs'?queue.enqueue(input):lookup(input.id).id
         if(path==='/retry')queue.retry(id)

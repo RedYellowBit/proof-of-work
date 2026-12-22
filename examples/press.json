@@ -1,0 +1,299 @@
+{
+  "id": "806289d2a00cc1891f75c11c0aee8ea4001e78ad5a549a90900ab8b6ece547d2",
+  "events": [
+    {
+      "at": "2026-12-22T16:28:55.760Z",
+      "role": "omega",
+      "event": "queued"
+    },
+    {
+      "at": "2026-12-22T16:28:55.766Z",
+      "role": "omega",
+      "event": "started"
+    },
+    {
+      "at": "2026-12-22T16:28:55.816Z",
+      "role": "scout",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:29:04.209Z",
+      "role": "scout",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:29:04.222Z",
+      "role": "architect",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:29:14.974Z",
+      "role": "architect",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:29:15.007Z",
+      "role": "builder",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:29:23.977Z",
+      "role": "builder",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:29:24.002Z",
+      "role": "reviewer",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:29:29.249Z",
+      "role": "reviewer",
+      "event": "approved"
+    },
+    {
+      "at": "2026-12-22T16:29:29.307Z",
+      "role": "pitcher",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-22T16:29:37.310Z",
+      "role": "pitcher",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-22T16:29:37.353Z",
+      "role": "omega",
+      "event": "verified"
+    }
+  ],
+  "status": "verified",
+  "verifiedAt": "2026-12-22T16:31:02.465Z",
+  "state": {
+    "source": {
+      "status": "Sample brief"
+    },
+    "scout": {
+      "brief": "A student press needs a way to check article structure before publishing. This is a fictional role."
+    },
+    "plan": {
+      "problem": "A jump from Heading 1 to Heading 3 can make an article harder to navigate.",
+      "contract": "Enter each heading in reading order. Check for skipped levels and blank titles."
+    },
+    "build": {
+      "code": "function solve(input){if(input===null||typeof input!==\"object\"||Array.isArray(input)||!Array.isArray(input.headings))return {error:\"INVALID_INPUT\"};const skipped=[],blank=[];let previous;for(let i=0;i<input.headings.length;i++){const heading=input.headings[i];if(heading===null||typeof heading!==\"object\"||Array.isArray(heading)||!Number.isInteger(heading.level)||heading.level<1||heading.level>6||typeof heading.text!==\"string\")return {error:\"INVALID_INPUT\"};if(i>0&&heading.level>previous+1)skipped.push(i+1);if(heading.text.trim()===\"\")blank.push(i+1);previous=heading.level;}return {skipped,blank,count:input.headings.length};}"
+    },
+    "tests": {
+      "results": [
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "Title"
+              },
+              {
+                "level": 3,
+                "text": "Details"
+              }
+            ]
+          },
+          "expected": {
+            "skipped": [
+              2
+            ],
+            "blank": [],
+            "count": 2
+          },
+          "actual": {
+            "skipped": [
+              2
+            ],
+            "blank": [],
+            "count": 2
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": []
+          },
+          "expected": {
+            "skipped": [],
+            "blank": [],
+            "count": 0
+          },
+          "actual": {
+            "skipped": [],
+            "blank": [],
+            "count": 0
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 4,
+                "text": "Start"
+              },
+              {
+                "level": 4,
+                "text": "Repeat"
+              },
+              {
+                "level": 6,
+                "text": "  "
+              },
+              {
+                "level": 2,
+                "text": "Return"
+              }
+            ]
+          },
+          "expected": {
+            "skipped": [
+              3
+            ],
+            "blank": [
+              3
+            ],
+            "count": 4
+          },
+          "actual": {
+            "skipped": [
+              3
+            ],
+            "blank": [
+              3
+            ],
+            "count": 4
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 7,
+                "text": "Invalid"
+              }
+            ]
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 2,
+                "text": null
+              }
+            ]
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 2,
+                "text": "Section"
+              },
+              {
+                "level": 4,
+                "text": "  "
+              },
+              {
+                "level": 4,
+                "text": "Notes"
+              }
+            ]
+          },
+          "expected": {
+            "count": 3,
+            "skipped": [
+              2
+            ],
+            "blank": [
+              2
+            ]
+          },
+          "actual": {
+            "skipped": [
+              2
+            ],
+            "blank": [
+              2
+            ],
+            "count": 3
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 7,
+                "text": "Bad"
+              }
+            ]
+          },
+          "expected": {
+            "error": "INVALID_INPUT"
+          },
+          "actual": {
+            "error": "INVALID_INPUT"
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "headings": [
+              {
+                "level": 3,
+                "text": "Subhead"
+              },
+              {
+                "level": 1,
+                "text": "Start"
+              }
+            ]
+          },
+          "expected": {
+            "count": 2,
+            "skipped": [],
+            "blank": []
+          },
+          "actual": {
+            "skipped": [],
+            "blank": [],
+            "count": 2
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "review": {
+      "approved": true,
+      "findings": "Five generated cases and three additional checks passed independently."
+    },
+    "report": {
+      "pitch": "I built a heading checker so student editors can find gaps in article outlines before publishing. Try adding a blank subheading or skipping a level.",
+      "limitations": "Checks heading levels and missing titles only. This is not a full accessibility audit."
+    }
+  }
+}
