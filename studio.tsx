@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef,useState,useEffect} from 'react'
 import {ArrowRight,GlobeSimple,GithubLogo,Paperclip,User,NotePencil,Code,PaperPlaneTilt,ArrowUpRight} from '@phosphor-icons/react'
 import {Post} from './letter'
 import {download} from './evidence'
@@ -6,25 +6,31 @@ import domyn from './examples/domyn.json'
 import press from './examples/press.json'
 export const examples=[domyn,press]
 const panels=['Skills','Company','Résumé','GitHub']
-const profileKey='proof-developer-v1'
-function savedProfile(){
- try{
-  const [skills,resume,github]=JSON.parse(localStorage.getItem(profileKey)??'null')
-  if([skills,resume,github].every(v=>typeof v==='string'))return [skills,'',resume,github]
- }catch{}
- return ['','','','']
+function validProfile(skills:string,github:string){
+ return skills.length<=11000&&(!github||/^https:\/\/github\.com\/[\w-]+\/?$/i.test(github))
 }
 const icons=[User,GlobeSimple,Paperclip,GithubLogo]
 const steps=[[NotePencil,'Paste the job','Include the work you want to show.'],[Code,'Build a sample','Five agents build, test and refine one idea.'],[PaperPlaneTilt,'Share your proof','Try the tool, edit your pitch and send it yourself.']] as const
 export function Studio({open,start}:{open:(id:string)=>void,start:(data:object)=>Promise<void>}){
- const [tab,toggle]=useState(-1),[brief,write]=useState(''),[fields,set]=useState(savedProfile)
- const [saved,notify]=useState(fields.some(Boolean)?'Saved profile loaded on this device.':'')
- function keep(remove=false){
+ const [tab,toggle]=useState(-1),[brief,write]=useState(''),[fields,set]=useState(['','','',''])
+ const [saved,notify]=useState('')
+ const picker=useRef<HTMLInputElement>(null)
+ useEffect(()=>{try{localStorage.removeItem('proof-developer-v1')}catch{}},[])
+ function save(){
+  const skills=fields[0].trim(),github=fields[3].trim()
+  if(!validProfile(skills,github)||(!skills&&!github)){notify('Add skills or a valid GitHub profile link first.');return}
+  download('proof-profile.json',JSON.stringify({skills,github}),'application/json')
+  notify('Profile downloaded. Résumé text stays out of this file.')
+ }
+ async function load(file:File){
   try{
-   if(remove){localStorage.removeItem(profileKey);set(['',fields[1],'',''])}
-   else localStorage.setItem(profileKey,JSON.stringify([fields[0],fields[2],fields[3]]))
-   notify(remove?'Profile cleared.':'Saved in this browser only.')
-  }catch{notify('Browser storage unavailable.')}
+   if(file.size>80000)throw Error()
+   const {skills,github}=JSON.parse(await file.text())
+   if(typeof skills!=='string'||typeof github!=='string'||!validProfile(skills,github))throw Error()
+   set(old=>[skills,old[1],old[2],github])
+   downloaded(false)
+   notify('Profile loaded. Review your details before continuing.')
+  }catch{notify('Choose a valid ProofOfWork profile file.')}
  }
  const [busy,wait]=useState(false),[error,warn]=useState(''),[ready,downloaded]=useState(false)
  function change(i:number,v:string){set(fields.map((value,n)=>i===n?v:value));downloaded(false)}
@@ -50,7 +56,10 @@ export function Studio({open,start}:{open:(id:string)=>void,start:(data:object)=
  <div className="options">{panels.map((name,i)=>{const Icon=icons[i];return <button type="button" key={name} aria-pressed={tab===i} onClick={()=>toggle(tab===i?-1:i)}><Icon size={17}/>{name}{fields[i]?' ✓':''}</button>})}</div>
  {tab>=0&&<div className="optional"><label>{['Your skills and projects','Public company website','Résumé text · remove private details','GitHub profile link · included as supplied'][tab]}
  {tab===0||tab===2?<textarea maxLength={11000} placeholder={tab?'Paste only the sections you want to use':'For example, React, Python and an email triage project'} value={fields[tab]} onChange={e=>change(tab,e.target.value)}/>:<input value={fields[tab]} placeholder={tab===1?'https://company.com/':'https://github.com/yourname'} onChange={e=>change(tab,e.target.value)}/>}</label></div>}
- {tab>=0&&tab!==1&&<><small>Optional · save skills, résumé text and GitHub in this browser. Avoid shared devices.</small><div className="actions"><button type="button" onClick={()=>keep()}>Save profile</button><button type="button" onClick={()=>keep(true)}>Forget profile</button></div></>}
+ {tab>=0&&tab!==1&&<><small>Optional · save skills and GitHub to a private file. Résumé text is excluded.</small>
+ <div className="actions"><button type="button" onClick={save}>Save profile</button>
+ <button type="button" onClick={()=>picker.current?.click()}>Load profile</button>
+ <input hidden ref={picker} type="file" accept=".json" aria-label="Profile file" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void load(file)}}/></div></>}
  {saved&&<small role="status">{saved}</small>}
  <div className="between foot"><small>{__DEMO__?'Public demo · Save a brief here. New builds run locally.':'Local build · Tirion uses your ChatGPT plan. Omit secrets.'}</small>
  <button type="submit" className="accent" disabled={busy}>{busy?'Starting…':__DEMO__?'Save job brief':'Build my proof'} <ArrowRight/></button></div>
