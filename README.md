@@ -54,6 +54,8 @@ Omega ran the station tool on changing [Citi Bike data](https://citibikenyc.com/
 
 Run `node verify-run.mjs` to check the published timestamps, handoffs and totals offline. Tirion wrote the verifier and I used Codex to adapt it to the recorded schema. Three trailing completion messages are preserved and counted separately from the work. The log contains aggregates only. It does not contain station records, résumés or model transcripts.
 
+[Read the follow-up](docs/follow-up.md) or run `node validation.mjs`. Tirion wrote the candidate rules, queue fixes and tests through Omega. Codex coordinated the run, adapted the code and checked the results. Halving the projected trend cut false warnings by 4,631 on historical validation but missed 238 more events. I kept the running field experiment unchanged.
+
 For quality work, `node sonar.mjs propose` reads public findings, asks Tirion for a candidate edit if applicable and tests the current checkout. Inspect the candidate before applying it. Recheck the actual gate after pushing.
 
 [MIT license](LICENSE)
