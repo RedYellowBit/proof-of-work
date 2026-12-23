@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import quality from './quality.json'
+import {strToU8,zipSync} from 'fflate'
 export const roleLink='https://www.linkedin.com/jobs/view/ai-engineering-and-research-intern-at-domyn-4440447395'
 type Data=any
 export const stamp=(v:string)=>v?new Date(v).toLocaleString():'Pending'
@@ -9,10 +10,18 @@ export function runName(j:Data){
  if(j.id.startsWith('4e703b4a'))return 'Night Shift · log analyzer (demo)'
  return j.title||j.state?.job?.description?.slice(0,65)||j.id.slice(0,8)
 }
-export function download(name:string,text:string,type='text/plain'){
+export function download(name:string,text:BlobPart,type='text/plain'){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}))
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+export function downloadSource(state:Data){
+ const files=zipSync({
+   'prototype.js':strToU8(state.build.code),
+   'tests.json':strToU8(JSON.stringify(state.tests?.results??[],null,2)),
+   'README.txt':strToU8('Generated JavaScript function and measured test evidence. Treat the source as untrusted. Use Download app in ProofOfWork for an isolated interactive build. Review test inputs for private data before sharing.')
+ })
+ download('proof-source.zip',new Uint8Array(files),'application/zip')
 }
 export async function saveTool(title:string,code:string,initial:Data){
  const payload=JSON.stringify({title,code,initial}).replaceAll('<','\\u003c')

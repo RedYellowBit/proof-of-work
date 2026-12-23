@@ -4,7 +4,7 @@
 
 I once built a working hiring pitch for a startup instead of just sending my résumé. I liked having something I could show. I wanted to automate the parts I’d have to repeat for every role, like reading up on the company, choosing a small problem and checking whether the demo actually works.
 
-[Try the public demo](https://redyellowbit.github.io/proof-of-work/) · [Submission notes](SUBMISSION.md)
+[Try the public demo](https://redyellowbit.github.io/proof-of-work/) · [The Morning Proof](runs/public/morning.md) · [Run log](runs/public/mobility.jsonl)
 
 ![The studio starts with a job description](docs/overview.png)
 
@@ -44,13 +44,15 @@ npm start
 
 Visit http://127.0.0.1:4188, paste a job and choose **Build my proof**. Your skills, résumé text, GitHub profile link and company page are optional. Leave out sensitive details. Model requests include what you enter and any public page excerpt. Private runs stay under `runs/`. Use the app to try generated code instead of running it directly on your machine.
 
-For batch jobs use `node worker.mjs runs/jobs.json` with an array of objects containing `description`, `profile` and optional `url`. Restart with `node worker.mjs`. See [recovery notes](PROGRESS.md) and [security checks](SECURITY.md).
+For batch jobs use `node worker.mjs runs/jobs.json` with an array of objects containing `description`, `profile` and optional `url`. Restart with `node worker.mjs`. Saving a profile is optional and stores the text in this browser. Use **Forget profile** on shared devices. The source ZIP includes test data, so review it before sharing. See [security checks](SECURITY.md).
 
 ## Overnight runs
 
-The overnight studies record changing workflow data and evaluate prospective CI predictions. Observation time includes waiting. A six-hour window alone doesn’t prove continuous work.
+I tried two more briefs, a support queue prioritizer and a bike availability warning tool. Both went through research, generation, review and repairs. I killed a separate worker during Architect. The [handoff log](runs/public/handoffs.jsonl) shows Scout restored from its checkpoint. Run `node --test --test-name-pattern="hard kill" test/core.test.mjs` for the repeatable offline version with fixture responses.
 
-Run `node experiment.mjs` to score pending public CI runs and compare the evaluator with an independent calculation when outcomes arrive. Stop and restart with the same command. The original snapshot study is separate. See [recovery notes](PROGRESS.md) for the local evidence exporter.
+Omega ran the station tool on changing [Citi Bike data](https://citibikenyc.com/system-data). From 22:28:38 IST on Dec 22 to 04:44:09 on Dec 23, 361 tested batches produced 879,538 station predictions. Of those, 845,131 could be compared with later observations. There were 142,702 false warnings. I would tune that tradeoff before using the tool outside a demo. The window includes scheduled waits. Two other CI experiments stopped early after errors.
+
+Run `node verify-run.mjs` to check the published timestamps, handoffs and totals offline. Tirion wrote the verifier and I used Codex to adapt it to the recorded schema. Three trailing completion messages are preserved and counted separately from the work. The log contains aggregates only. It does not contain station records, résumés or model transcripts.
 
 For quality work, `node sonar.mjs propose` reads public findings, asks Tirion for a candidate edit if applicable and tests the current checkout. Inspect the candidate before applying it. Recheck the actual gate after pushing.
 

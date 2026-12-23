@@ -2,7 +2,7 @@ import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ClockCounterClockwise,GearSix,ArrowLeft,ArrowRight} from '@phosphor-icons/react'
 import {Prototype} from './prototype'
-import {Activity,Report,Quality,download,saveTool,stamp,runName,roleLink} from './evidence'
+import {Activity,Report,Quality,download,downloadSource,saveTool,stamp,runName,roleLink} from './evidence'
 import {Studio,examples} from './studio'
 import {Seal} from './letter'
 import './style.css'
@@ -10,7 +10,7 @@ import './style.css'
 type Data=any
 const demo=__DEMO__, tabs=['Prototype','Research','Checks','Pitch','Activity','Report']
 const previewRows=examples.map(j=>({id:j.id,status:j.status,at:j.events[0].at}))
-async function post(path:'/jobs'|'/retry'|'/preview'|'/assignment',data:object){
+async function post(path:'/jobs'|'/retry'|'/cancel'|'/preview'|'/assignment',data:object){
  if(demo)throw Error('Local functionality only')
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  if(!r.ok)throw Error('Request failed')
@@ -45,7 +45,9 @@ function Work({job:j,tab,change,retry}:{job:Data,tab:string,change:(t:string)=>v
  return <><small>{j.status==='verified'?'✓ Verified prototype':j.status.replace('-',' ')} {demo?' · Sanitized example':''}</small>
  <h1 className="worktitle">{runName(j)}</h1>
  <div className="tabs">{tabs.map(t=><button key={t} aria-pressed={t===tab} onClick={()=>change(t)}>{t}</button>)}</div>
- {j.status==='blocked'&&<p role="alert">The run stopped. Check Tirion sign-in and the event log. <button onClick={retry}>Retry within budget</button></p>}
+ {!demo&&['queued','running'].includes(j.status)&&<button onClick={()=>post('/cancel',{id:j.id}).then(()=>tell('Cancellation requested.')).catch(()=>tell('Could not cancel. Check the event log.'))}>Cancel assignment</button>}
+ {message&&<p role="status">{message}</p>}
+ {['cancelled','blocked'].includes(j.status)&&<p role="alert">The run stopped. Check Tirion sign-in and the event log. <button onClick={retry}>Retry within budget</button></p>}
  {j.status==='needs-work'&&<p role="alert">Reviewer requested more work. Check the findings before sharing.</p>}
  {tab==='Activity'&&<Activity job={j}/>}
  {tab==='Report'&&<><h1>The Morning Proof</h1><Report job={j}/></>}
@@ -53,7 +55,7 @@ function Work({job:j,tab,change,retry}:{job:Data,tab:string,change:(t:string)=>v
  {tab==='Prototype'&&(s?.build?<><section className="sheet">
  <Prototype code={s.build.code} initial={initial} run={demo?undefined:async value=>(await post('/preview',{id:j.id,value})).output}/>
  <div className="actions"><button onClick={()=>saveTool(runName(j),s.build.code,initial).catch(()=>tell('Could not package the app.'))}>Download app ↓</button>
- <button onClick={()=>download('prototype.js',s.build.code)}>Source ↓</button><button onClick={()=>change('Pitch')}>Edit pitch →</button></div>
+ <button onClick={()=>downloadSource(s)}>Source ZIP ↓</button><button onClick={()=>change('Pitch')}>Edit pitch →</button></div>
  <small role="status">{message||s.report?.limitations?.slice(0,260)}</small>
  <details><summary>Code and test input</summary><pre>{s.build.code}</pre><pre>{JSON.stringify(initial,null,2)}</pre></details></section></>:<Activity job={j}/>)}
  {tab==='Checks'&&<><h2>{s?.tests?passed+' / '+s.tests.results.length+' cases passed':'Testing pending'}</h2>

@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 const wasm=readFileSync(new URL(import.meta.resolve('@jitl/quickjs-wasmfile-release-sync/wasm'))).toString('base64')
 const define={__WASM__:JSON.stringify(wasm)}
 const libraries=['react','react-dom','scheduler','@phosphor-icons/react','@fontsource-variable/fraunces','@fontsource-variable/dm-sans','quickjs-emscripten-core','@jitl/quickjs-wasmfile-release-sync']
-const notices=libraries.map(name=>name+'\n'+readFileSync('node_modules/'+name+'/LICENSE','utf8')).join('\n\n')
+const notices=[...libraries,'fflate'].map(name=>name+'\n'+readFileSync('node_modules/'+name+'/LICENSE','utf8')).join('\n\n')
 const banner='/*!\n'+notices.replaceAll('*/','* /')+'\n*/\n'
 const demo=process.argv.includes('--demo')
 const outDir=demo?'site':'dist'

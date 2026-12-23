@@ -6,10 +6,26 @@ import domyn from './examples/domyn.json'
 import press from './examples/press.json'
 export const examples=[domyn,press]
 const panels=['Skills','Company','Résumé','GitHub']
+const profileKey='proof-developer-v1'
+function savedProfile(){
+ try{
+  const [skills,resume,github]=JSON.parse(localStorage.getItem(profileKey)??'null')
+  if([skills,resume,github].every(v=>typeof v==='string'))return [skills,'',resume,github]
+ }catch{}
+ return ['','','','']
+}
 const icons=[User,GlobeSimple,Paperclip,GithubLogo]
 const steps=[[NotePencil,'Paste the job','Include the work you want to show.'],[Code,'Build a sample','Five agents build, test and refine one idea.'],[PaperPlaneTilt,'Share your proof','Try the tool, edit your pitch and send it yourself.']] as const
 export function Studio({open,start}:{open:(id:string)=>void,start:(data:object)=>Promise<void>}){
- const [tab,toggle]=useState(-1),[brief,write]=useState(''),[fields,set]=useState(['','','',''])
+ const [tab,toggle]=useState(-1),[brief,write]=useState(''),[fields,set]=useState(savedProfile)
+ const [saved,notify]=useState(fields.some(Boolean)?'Saved profile loaded on this device.':'')
+ function keep(remove=false){
+  try{
+   if(remove){localStorage.removeItem(profileKey);set(['',fields[1],'',''])}
+   else localStorage.setItem(profileKey,JSON.stringify([fields[0],fields[2],fields[3]]))
+   notify(remove?'Profile cleared.':'Saved in this browser only.')
+  }catch{notify('Browser storage unavailable.')}
+ }
  const [busy,wait]=useState(false),[error,warn]=useState(''),[ready,downloaded]=useState(false)
  function change(i:number,v:string){set(fields.map((value,n)=>i===n?v:value));downloaded(false)}
  async function submit(){
@@ -34,6 +50,8 @@ export function Studio({open,start}:{open:(id:string)=>void,start:(data:object)=
  <div className="options">{panels.map((name,i)=>{const Icon=icons[i];return <button type="button" key={name} aria-pressed={tab===i} onClick={()=>toggle(tab===i?-1:i)}><Icon size={17}/>{name}{fields[i]?' ✓':''}</button>})}</div>
  {tab>=0&&<div className="optional"><label>{['Your skills and projects','Public company website','Résumé text · remove private details','GitHub profile link · included as supplied'][tab]}
  {tab===0||tab===2?<textarea maxLength={11000} placeholder={tab?'Paste only the sections you want to use':'For example, React, Python and an email triage project'} value={fields[tab]} onChange={e=>change(tab,e.target.value)}/>:<input value={fields[tab]} placeholder={tab===1?'https://company.com/':'https://github.com/yourname'} onChange={e=>change(tab,e.target.value)}/>}</label></div>}
+ {tab>=0&&tab!==1&&<><small>Optional · save skills, résumé text and GitHub in this browser. Avoid shared devices.</small><div className="actions"><button type="button" onClick={()=>keep()}>Save profile</button><button type="button" onClick={()=>keep(true)}>Forget profile</button></div></>}
+ {saved&&<small role="status">{saved}</small>}
  <div className="between foot"><small>{__DEMO__?'Public demo · Save a brief here. New builds run locally.':'Local build · Tirion uses your ChatGPT plan. Omit secrets.'}</small>
  <button type="submit" className="accent" disabled={busy}>{busy?'Starting…':__DEMO__?'Save job brief':'Build my proof'} <ArrowRight/></button></div>
  {error&&<p role="alert">{error}</p>}

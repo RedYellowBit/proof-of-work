@@ -1,0 +1,46 @@
+{"job":"station","at":"2026-12-22T16:56:12.274Z","role":"omega","event":"queued"}
+{"job":"support","at":"2026-12-22T16:56:12.286Z","role":"omega","event":"queued"}
+{"job":"recovery","at":"2026-12-22T16:56:12.320Z","event":"worker launched"}
+{"job":"station","at":"2026-12-22T16:56:15.047Z","role":"omega","event":"started"}
+{"job":"station","at":"2026-12-22T16:56:15.135Z","role":"scout","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:56:30.934Z","role":"scout","event":"completed"}
+{"job":"station","at":"2026-12-22T16:56:30.972Z","role":"architect","event":"attempt 1"}
+{"job":"recovery","at":"2026-12-22T16:56:31.045Z","event":"forced termination during unfinished stage","role":"architect","completed":["scout"]}
+{"job":"recovery","at":"2026-12-22T16:56:31.105Z","event":"worker exited","code":null,"signal":"SIGKILL"}
+{"job":"recovery","at":"2026-12-22T16:56:32.643Z","event":"worker launched"}
+{"job":"station","at":"2026-12-22T16:56:36.079Z","role":"omega","event":"recovered"}
+{"job":"station","at":"2026-12-22T16:56:36.184Z","role":"scout","event":"checkpoint restored"}
+{"job":"station","at":"2026-12-22T16:56:36.207Z","role":"architect","event":"attempt 2"}
+{"job":"station","at":"2026-12-22T16:56:52.693Z","role":"architect","event":"completed"}
+{"job":"station","at":"2026-12-22T16:56:52.715Z","role":"builder","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:04.479Z","role":"builder","event":"completed"}
+{"job":"station","at":"2026-12-22T16:57:04.499Z","role":"reviewer","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:13.313Z","role":"reviewer","event":"changes requested"}
+{"job":"station","at":"2026-12-22T16:57:13.333Z","role":"builder","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:21.995Z","role":"builder","event":"completed"}
+{"job":"station","at":"2026-12-22T16:57:22.015Z","role":"reviewer","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:32.091Z","role":"reviewer","event":"changes requested"}
+{"job":"station","at":"2026-12-22T16:57:32.102Z","role":"builder","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:39.601Z","role":"builder","event":"completed"}
+{"job":"station","at":"2026-12-22T16:57:39.614Z","role":"reviewer","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:47.251Z","role":"reviewer","event":"approved"}
+{"job":"station","at":"2026-12-22T16:57:47.271Z","role":"pitcher","event":"attempt 1"}
+{"job":"station","at":"2026-12-22T16:57:54.791Z","role":"pitcher","event":"completed"}
+{"job":"station","at":"2026-12-22T16:57:54.806Z","role":"omega","event":"verified"}
+{"job":"support","at":"2026-12-22T16:57:54.812Z","role":"omega","event":"started"}
+{"job":"support","at":"2026-12-22T16:57:54.822Z","role":"scout","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:07.206Z","role":"scout","event":"completed"}
+{"job":"support","at":"2026-12-22T16:58:07.216Z","role":"architect","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:18.135Z","role":"architect","event":"completed"}
+{"job":"support","at":"2026-12-22T16:58:18.144Z","role":"builder","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:25.876Z","role":"builder","event":"completed"}
+{"job":"support","at":"2026-12-22T16:58:25.895Z","role":"reviewer","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:34.399Z","role":"reviewer","event":"changes requested"}
+{"job":"support","at":"2026-12-22T16:58:34.409Z","role":"builder","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:41.967Z","role":"builder","event":"completed"}
+{"job":"support","at":"2026-12-22T16:58:41.978Z","role":"reviewer","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:45.979Z","role":"reviewer","event":"approved"}
+{"job":"support","at":"2026-12-22T16:58:46.012Z","role":"pitcher","event":"attempt 1"}
+{"job":"support","at":"2026-12-22T16:58:52.899Z","role":"pitcher","event":"completed"}
+{"job":"support","at":"2026-12-22T16:58:52.942Z","role":"omega","event":"verified"}
+{"job":"recovery","at":"2026-12-22T16:58:53.016Z","event":"worker exited","code":0,"signal":null}

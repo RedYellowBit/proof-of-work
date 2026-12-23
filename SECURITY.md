@@ -4,4 +4,4 @@ In commit 01f94ca, test/core.test.mjs line 37 contained dummy URL user informati
 
 Install Gitleaks and run `git config core.hooksPath .githooks`. The hook scans the staged diff and rejects credential-bearing URLs. CI scans history and the published artifact. Never paste credential values into issues. Report affected paths privately to the maintainer.
 
-Local jobs, model transcripts, generated code, logs and SQLite records stay outside Git. Use synthetic input. The public edition contains only the reviewed example and public repository metadata. Its prototype runs inside QuickJS without host bindings. Downloaded source remains untrusted. Use the standalone HTML app to run it in isolation.
+Private jobs, model transcripts, raw logs and SQLite records stay outside Git. Only the three reviewed aggregate files under runs/public are allowlisted. The browser demo ships two sanitized examples and public repository metadata. Prototypes run inside QuickJS without host bindings. Downloaded source remains untrusted. Use the standalone HTML app to run it in isolation. An optional saved profile is unencrypted browser storage. Do not save one on a shared device.

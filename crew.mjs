@@ -37,7 +37,7 @@ async function step(role,state,ask){
   return state
 }
 
-export async function run(job,store,ask=(role,prompt)=>tirion(prompt,store.dir+'/'+role)){
+export async function run(job,store,ask=(role,prompt)=>tirion(prompt,store.dir+'/'+role,store.signal)){
   const agents=Object.entries(roles).map(([name,instructions])=>agent({name,instructions,model:'tirion'}))
   const order=[0,1,2,3,2,3,2,3,4]
   const graph=defineWorkflow({name:'ProofOfWork',steps:order.map((i,n)=>agentStep('stage'+n,agents[i]))})

@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {run,validate} from './crew.mjs'
+import {setTimeout as delay} from 'node:timers/promises'
 
 export function open(root='runs'){
   mkdirSync(root,{recursive:true})
@@ -36,9 +37,13 @@ export function open(root='runs'){
   async function processJob({id,job,status},ask){
     const dir=join(root,id)
     mkdirSync(dir,{recursive:true})
-    db.prepare("UPDATE jobs SET status='running' WHERE id=?").run(id)
+    if(!db.prepare("UPDATE jobs SET status='running' WHERE id=? AND status IN ('queued','running')").run(id).changes)return
+    const controller=new AbortController()
+    const cancelled=()=>db.prepare('SELECT status FROM jobs WHERE id=?').get(id).status==='cancelled'
+    const poll=setInterval(()=>{if(cancelled())controller.abort()},500)
     log(id,'omega',status==='running'?'recovered':'started')
     async function once(n,role,work,state){
+      if(cancelled())throw Error('Cancelled')
       const prior=db.prepare('SELECT * FROM steps WHERE id=? AND n=?').get(id,n)
       if(prior?.value){log(id,role,'checkpoint restored');return JSON.parse(prior.value)}
       if(state.review?.approved&&role!=='pitcher')return state
@@ -48,29 +53,43 @@ export function open(root='runs'){
         exportLog(id)
         try{
           const value=await work()
+          if(cancelled())throw Error('Cancelled')
           db.prepare('UPDATE steps SET value=? WHERE id=? AND n=?').run(JSON.stringify(value),id,n)
           log(id,role,role==='reviewer'?(value.review.approved?'approved':'changes requested'):'completed')
           exportLog(id)
           return value
         }catch(e){
-          log(id,role,e.message.startsWith('Tirion failed')?'check Tirion login or quota':'attempt failed')
+          if(cancelled())throw e
+          const quota=e.message==='Tirion quota'
+          const transient=e.message==='Tirion transient'
+          if((quota||transient)&&attempt<3){
+            const ms=(quota?60000:5000)*attempt
+            log(id,role,(quota?'quota':'transient failure')+' backoff '+ms+' ms')
+            exportLog(id)
+            await delay(ms,null,{signal:controller.signal})
+            log(id,role,'backoff ended')
+            continue
+          }
+          log(id,role,quota?'quota exhausted':e.message.startsWith('Tirion failed')?'check Tirion login or quota':'attempt failed')
           if(e.message.startsWith('Tirion failed')||e.message==='Tirion unavailable') throw e
         }
       }
       throw Error('Retry budget exhausted')
     }
     try{
-      const result=await run(JSON.parse(job),{dir,once},ask)
+      const result=await run(JSON.parse(job),{dir,once,signal:controller.signal},ask)
+      if(cancelled())return
       writeFileSync(join(dir,'prototype.js'),result.build.code)
       writeFileSync(join(dir,'report.json'),JSON.stringify(result,null,2))
       const outcome=result.review.approved?'verified':'needs-work'
-      db.prepare('UPDATE jobs SET status=?,result=? WHERE id=?').run(outcome,JSON.stringify(result),id)
+      if(!db.prepare("UPDATE jobs SET status=?,result=? WHERE id=? AND status='running'").run(outcome,JSON.stringify(result),id).changes)return
       log(id,'omega',outcome)
     } catch(e){
+      if(cancelled())return
       db.prepare("UPDATE jobs SET status='blocked' WHERE id=?").run(id)
       log(id,'omega','blocked')
       throw e
-    } finally {exportLog(id)}
+    } finally {clearInterval(poll);exportLog(id)}
   }
   async function drain(ask){
     const lock=new DatabaseSync(join(root,'worker.sqlite'))
@@ -80,7 +99,14 @@ export function open(root='runs'){
       while((row=db.prepare("SELECT * FROM jobs WHERE status IN ('running','queued') ORDER BY rowid LIMIT 1").get()))await processJob(row,ask)
     } finally {lock.close()}
   }
-  function retry(id){db.prepare("UPDATE jobs SET status='queued' WHERE status='blocked' AND id=?").run(id)}
+  function cancel(id){
+    if(!db.prepare("UPDATE jobs SET status='cancelled' WHERE id=? AND status IN ('queued','running')").run(id).changes)return false
+    log(id,'omega','cancelled')
+    mkdirSync(join(root,id),{recursive:true})
+    exportLog(id)
+    return true
+  }
+  function retry(id){db.prepare("UPDATE jobs SET status='queued' WHERE status IN ('blocked','cancelled') AND id=?").run(id)}
   const list=()=>db.prepare('SELECT id,status FROM jobs ORDER BY rowid DESC').all()
-  return {enqueue,snapshot,drain,retry,list,close:()=>db.close()}
+  return {enqueue,snapshot,drain,retry,cancel,list,close:()=>db.close()}
 }

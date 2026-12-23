@@ -7,6 +7,7 @@ import {morning} from './morning.mjs'
 
 const host='127.0.0.1:4188'
 const queue=open()
+const shift=existsSync('runs/shift/queue.sqlite')?open('runs/shift'):null
 let child,failures=0
 function supervise(){
   if(child||failures>=3||!queue.list().some(j=>['running','queued'].includes(j.status)))return
@@ -28,7 +29,7 @@ async function body(req){
 }
 function lookup(id){
   if(!/^[a-f0-9]{64}$/.test(id))throw Error()
-  const job=queue.snapshot(id)
+  const job=queue.snapshot(id)??shift?.snapshot(id)
   if(!job)throw Error()
   return job
 }
@@ -54,10 +55,10 @@ createServer(async(req,res)=>{
     if(req.headers.host!==host)throw Error()
     const path=req.url
     if(req.method==='GET'){
-      if(path==='/jobs')return send(queue.list().map(row=>{
-        const job=queue.snapshot(row.id)
+      if(path==='/jobs')return send([...queue.list(),...shift?.list()??[]].map(row=>{
+        const job=lookup(row.id)
         return {...row,title:job.state?.job?.description.slice(0,70),at:job.events[0]?.at}
-      }))
+      }).sort((a,b)=>String(b.at).localeCompare(String(a.at))))
       if(path.startsWith('/jobs/'))return send(assignment(path.slice(6)))
       if(path==='/'||path==='/portable.js'||/^\/assets\/[\w.-]+\.(js|css|woff2)$/.test(path)){
         const file=path==='/'?'dist/index.html':'dist'+path
@@ -69,6 +70,7 @@ createServer(async(req,res)=>{
     if(req.method==='POST'){
       const input=await body(req)
       if(path==='/assignment')return send(assignment(input.id))
+      if(path==='/cancel')return send({cancelled:queue.cancel(lookup(input.id).id)})
       if(path==='/jobs'||path==='/retry'){
         const id=path==='/jobs'?queue.enqueue(input):lookup(input.id).id
         if(path==='/retry')queue.retry(id)
