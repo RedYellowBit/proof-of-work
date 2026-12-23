@@ -36,7 +36,7 @@ function Research({s,id}:{s:Data,id:string}){
  return <><h2>The brief</h2><p>{notes?.scout?.brief?.slice(0,350)||'Scout is reading the brief.'}</p>
  {id===examples[0].id&&<a href={roleLink}>Domyn listing ↗</a>} {s?.source?.url&&<a href={s.source.url} rel="noreferrer" target="_blank"> Company website · {s.source.status} ↗</a>}
  <h2>The problem</h2><p>{notes?.plan?.problem?.slice(0,350)||'Waiting for a plan.'}</p><h2>What the tool does</h2><p>{notes?.plan?.contract?.slice(0,350)}</p>
- <details><summary>Full research and specification</summary><p>{s?.scout?.brief}</p><pre>{s?.plan?.contract}</pre></details></>
+ <details><summary>Full research and specification</summary><p>{s?.scout?.brief}</p>{s?.scout?.quotes?.length>0&&<p>{s.scout.quotes.join(' · ')}</p>}<pre>{s?.plan?.contract}</pre></details></>
 }
 function Work({job:j,tab,change,retry}:{job:Data,tab:string,change:(t:string)=>void,retry:()=>void}){
  const s=j.state,initial=s?.plan?.cases?.[0]?.input??s?.tests?.results?.[0]?.input

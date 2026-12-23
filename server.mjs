@@ -73,7 +73,7 @@ createServer(async(req,res)=>{
       if(path==='/cancel')return send({cancelled:queue.cancel(lookup(input.id).id)})
       if(path==='/jobs'||path==='/retry'){
         const id=path==='/jobs'?queue.enqueue(input):lookup(input.id).id
-        if(path==='/retry')queue.retry(id)
+        if(path==='/retry')queue.retry(id,{renew:true})
         failures=0
         supervise()
         return send({id})

@@ -71,7 +71,7 @@ export function open(root='runs'){
             continue
           }
           log(id,role,quota?'quota exhausted':e.message.startsWith('Tirion failed')?'check Tirion login or quota':'attempt failed')
-          if(e.message.startsWith('Tirion failed')||e.message==='Tirion unavailable') throw e
+          if(quota||e.message.startsWith('Tirion failed')||e.message==='Tirion unavailable') throw e
         }
       }
       throw Error('Retry budget exhausted')
@@ -95,8 +95,18 @@ export function open(root='runs'){
     const lock=new DatabaseSync(join(root,'worker.sqlite'))
     try{
       lock.exec('BEGIN IMMEDIATE')
-      let row
-      while((row=db.prepare("SELECT * FROM jobs WHERE status IN ('running','queued') ORDER BY rowid LIMIT 1").get()))await processJob(row,ask)
+      let row,firstFailure
+      while((row=db.prepare("SELECT * FROM jobs WHERE status IN ('running','queued') ORDER BY rowid LIMIT 1").get())){
+        try{
+          await processJob(row,ask)
+        }catch(e){
+          firstFailure??=e
+          const status=db.prepare('SELECT status FROM jobs WHERE id=?').get(row.id)?.status
+          const message=String(e?.message||'')
+          if(status!=='blocked'||message==='Tirion quota'||message==='Tirion unavailable'||message.startsWith('Tirion failed'))break
+        }
+      }
+      if(firstFailure)throw firstFailure
     } finally {lock.close()}
   }
   function cancel(id){
@@ -106,7 +116,17 @@ export function open(root='runs'){
     exportLog(id)
     return true
   }
-  function retry(id){db.prepare("UPDATE jobs SET status='queued' WHERE status IN ('blocked','cancelled') AND id=?").run(id)}
+  function retry(id,{renew=false}={}){
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const changed=db.prepare("UPDATE jobs SET status='queued' WHERE status IN ('blocked','cancelled') AND id=?").run(id).changes
+      if(changed&&renew)db.prepare('UPDATE steps SET tries=0 WHERE id=? AND value IS NULL AND tries>=3').run(id)
+      db.exec('COMMIT')
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
   const list=()=>db.prepare('SELECT id,status FROM jobs ORDER BY rowid DESC').all()
   return {enqueue,snapshot,drain,retry,cancel,list,close:()=>db.close()}
 }
