@@ -4,7 +4,8 @@ import {Post} from './letter'
 import {download} from './evidence'
 import domyn from './examples/domyn.json'
 import press from './examples/press.json'
-export const examples=[domyn,press]
+import energy from './examples/energy.json'
+export const examples=[domyn,press,energy]
 const panels=['Skills','Company','Résumé','GitHub']
 function validProfile(skills:string,github:string){
  return skills.length<=11000&&(!github||/^https:\/\/github\.com\/[\w-]+\/?$/i.test(github))
@@ -66,7 +67,7 @@ export function Studio({open,start}:{open:(id:string)=>void,start:(data:object)=
  {error&&<p role="alert">{error}</p>}
  {ready&&<div role="status">Saved to your device. From the <a href="https://github.com/RedYellowBit/proof-of-work#setup">local project</a>, run <code>node worker.mjs path/to/assignment.json</code> with your downloaded file.</div>}
  </form>
- <div className="quick">Try an example <button onClick={()=>open(domyn.id)}>AI research intern ↗</button><button onClick={()=>open(press.id)}>Accessibility intern ↗</button></div>
+ <div className="quick">Try an example <button onClick={()=>open(domyn.id)}>AI research intern ↗</button><button onClick={()=>open(press.id)}>Accessibility intern ↗</button><button onClick={()=>open(energy.id)}>Energy dashboard ↗</button></div>
  <div className="steps" id="steps">{steps.map(([Icon,title,note],i)=><div key={title}><Icon weight="duotone" size={30}/><small>0{i+1}</small><h3>{title}</h3><p>{note}</p></div>)}</div>
  <div className="feature" id="examples"><div><small>FROM THE STUDIO / DOMYN SpA</small><h2>Which risks slip through?</h2><p>Move a classifier’s threshold and see what it misses. Tested on synthetic predictions for an AI research internship brief.</p><button onClick={()=>open(domyn.id)}>Try the evaluator <ArrowUpRight/></button></div>
  <div className="sample"><strong>First test · threshold 0.50</strong>{['precision','recall','f1'].map(k=>{const v=(domyn.state.tests.results[0].actual as unknown as Record<string,number>)[k];return <div key={k}>{k}<meter min={0} max={1} value={v}/>{(100*v).toFixed(1)}%</div>})}<small>{domyn.state.tests.results.length} checks passed</small></div></div></>

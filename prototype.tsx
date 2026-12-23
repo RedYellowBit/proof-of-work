@@ -1,5 +1,6 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {evaluate} from './runner.mjs'
+import {DataLab,supportsTable} from './data-lab'
 type Value=any
 const metrics:Record<string,string>={tp:'Correct flags',fp:'False alarms',tn:'Correct clears',fn:'Missed flags',f1:'F1 score',precision:'Precision',recall:'Recall'}
 function Editor({value,change,label}:{value:Value,change:(x:Value)=>void,label:string}){
@@ -16,13 +17,23 @@ function Results({value}:{value:Value}){
 }
 export function Prototype({code,initial,run}:{code:string,initial:Value,run?:(input:Value)=>Promise<Value>}){
   const [input,set]=useState(initial),[output,show]=useState<Value>(),[error,setError]=useState('')
+  const revision=useRef(0)
   const financial=Array.isArray(initial?.rows)&&typeof initial.threshold==='number'&&initial.rows[0]?.score!==undefined
   async function calculate(){
-    try{show(await (run?run(input):evaluate(code,input)));setError('')}
-    catch{show(undefined);setError('Evaluation stopped. Check inputs or execution limits.')}
+    const token=++revision.current
+    try{
+      const value=await (run?run(input):evaluate(code,input))
+      if(token===revision.current){show(value);setError('')}
+    }
+    catch{if(token!==revision.current)return;show(undefined);setError('Evaluation stopped. Check inputs or execution limits.')}
   }
   useEffect(()=>{void calculate()},[])
-  function edit(value:Value){set(value);show(undefined)}
+  function edit(value:Value){revision.current++;set(value);show(undefined);setError("")}
+  const actions=<div className="actions"><button className="accent" onClick={calculate}>Run prototype ↗</button><button onClick={()=>edit(initial)}>Reset inputs</button></div>
+  if(!financial&&supportsTable(initial)&&!initial.headings)return <div className="lab">
+    <DataLab input={input} edit={edit} output={output} actions={actions}><Results value={output}/></DataLab>
+    {error&&<p role="alert">{error}</p>}
+  </div>
   const rows=financial?input.rows:[]
   return <div className="lab">
     {financial?<><h3>Risk flag evaluator</h3><p>Use synthetic labels and scores. A prediction at the threshold counts as a flag.</p>
@@ -32,7 +43,7 @@ export function Prototype({code,initial,run}:{code:string,initial:Value,run?:(in
         <td><input aria-label={'Score '+(i+1)} type="number" min={0} max={1} step={0.01} value={r.score} onChange={e=>edit({...input,rows:rows.with(i,{...r,score:Number(e.target.value)})})}/></td>
         <td>{r.score>=input.threshold?(r.actual?'Flag':'False alarm'):(r.actual?'Miss':'Clear')}</td><td><button aria-label={'Remove row '+(i+1)} disabled={rows.length===1} onClick={()=>edit({...input,rows:rows.filter((_:Value,j:number)=>j!==i)})}>−</button></td></tr>)}</tbody></table>
       <button onClick={()=>edit({...input,rows:[...rows,{actual:1,score:0.5}]})}>+ Add row</button></>:<Editor label="Input" value={input} change={edit}/>}
-    <div className="actions"><button className="accent" onClick={calculate}>Run prototype ↗</button><button onClick={()=>edit(initial)}>Reset inputs</button></div>
+    {actions}
     <div aria-live="polite">{error||(output?.skipped&&output?.blank?<div><h3>Outline review</h3>
     <p>{output.count} headings checked</p>
     <p>Skipped levels at positions · {output.skipped.join(', ')||'None'}</p>

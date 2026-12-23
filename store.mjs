@@ -1,3 +1,6 @@
+import {mainQuality} from './quality.mjs'
+import {resources} from './cache.mjs'
+import {priority} from './opportunity.mjs'
 import {mkdirSync,writeFileSync,renameSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
@@ -12,6 +15,8 @@ export function open(root='runs'){
   CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, job TEXT, status TEXT, result TEXT);
   CREATE TABLE IF NOT EXISTS steps(id TEXT,n INTEGER,tries INTEGER,value TEXT,PRIMARY KEY(id,n));
   CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,id TEXT,at TEXT,role TEXT,event TEXT);`)
+  const cache=resources(db)
+  db.exec('CREATE INDEX IF NOT EXISTS events_job_seq ON events(id,seq); CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status)')
   function log(id,role,event){
     db.prepare('INSERT INTO events(id,at,role,event) VALUES(?,?,?,?)').run(id,new Date().toISOString(),role,event)
     console.log(new Date().toISOString(),id.slice(0,8),role,event)
@@ -34,7 +39,7 @@ export function open(root='runs'){
     writeFileSync(path+'.tmp',events(id).map(e=>JSON.stringify({id,...e})).join('\n')+'\n')
     renameSync(path+'.tmp',path)
   }
-  async function processJob({id,job,status},ask){
+  async function processJob({id,job,status},ask,quality){
     const dir=join(root,id)
     mkdirSync(dir,{recursive:true})
     if(!db.prepare("UPDATE jobs SET status='running' WHERE id=? AND status IN ('queued','running')").run(id).changes)return
@@ -77,7 +82,10 @@ export function open(root='runs'){
       throw Error('Retry budget exhausted')
     }
     try{
-      const result=await run(JSON.parse(job),{dir,once,signal:controller.signal},ask)
+      const note=(role,event)=>log(id,role,event)
+      const hasScout=!!db.prepare('SELECT 1 FROM steps WHERE id=? AND n=0 AND value IS NOT NULL').get(id)
+      const result=await run(JSON.parse(job),{dir,once,signal:controller.signal,note,hasScout,quality,
+        prepare:url=>cache.prepare(url,note),profile:raw=>cache.profile(raw,note)},ask)
       if(cancelled())return
       writeFileSync(join(dir,'prototype.js'),result.build.code)
       writeFileSync(join(dir,'report.json'),JSON.stringify(result,null,2))
@@ -91,24 +99,54 @@ export function open(root='runs'){
       throw e
     } finally {clearInterval(poll);exportLog(id)}
   }
-  async function drain(ask){
-    const lock=new DatabaseSync(join(root,'worker.sqlite'))
-    try{
-      lock.exec('BEGIN IMMEDIATE')
-      let row,firstFailure
-      while((row=db.prepare("SELECT * FROM jobs WHERE status IN ('running','queued') ORDER BY rowid LIMIT 1").get())){
-        try{
-          await processJob(row,ask)
-        }catch(e){
-          firstFailure??=e
-          const status=db.prepare('SELECT status FROM jobs WHERE id=?').get(row.id)?.status
-          const message=String(e?.message||'')
-          if(status!=='blocked'||message==='Tirion quota'||message==='Tirion unavailable'||message.startsWith('Tirion failed'))break
+async function drain(ask, concurrency = ask ? 1 : 2, quality = ask ? undefined : mainQuality) {
+  if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 2) {
+    throw new RangeError('concurrency must be 1 or 2')
+  }
+  const lock = new DatabaseSync(join(root, 'worker.sqlite'))
+  try {
+    lock.exec('BEGIN IMMEDIATE')
+    let firstFailure
+    let failed = false
+    let halted = false
+    while (!halted) {
+      const rows = db.prepare("SELECT rowid AS queueRowid, * FROM jobs WHERE status IN ('running','queued')").all()
+      if (!rows.length) break
+      const ranked = rows.map(row => ({ row, priority: priority(JSON.parse(row.job)) }))
+      ranked.sort((a, b) =>
+        (a.row.status === 'running' ? 0 : 1) - (b.row.status === 'running' ? 0 : 1) ||
+        b.priority - a.priority || a.row.queueRowid - b.row.queueRowid
+      )
+      const wave = ranked.slice(0, concurrency)
+      const outcomes = await Promise.allSettled(wave.map(async ({ row }) => {
+        try {
+          await processJob(row, ask, quality)
+        } catch (error) {
+          if (!failed) {
+            failed = true
+            firstFailure = error
+          }
+          const status = db.prepare('SELECT status FROM jobs WHERE id=?').get(row.id)?.status
+          const message = String(error?.message || '')
+          if (status !== 'blocked' || message === 'Tirion quota' || message === 'Tirion unavailable' || message.startsWith('Tirion failed')) {
+            halted = true
+          }
+          throw error
+        }
+      }))
+      for (const outcome of outcomes) {
+        if (outcome.status === 'rejected' && !failed) {
+          failed = true
+          firstFailure = outcome.reason
+          halted = true
         }
       }
-      if(firstFailure)throw firstFailure
-    } finally {lock.close()}
+    }
+    if (failed) throw firstFailure
+  } finally {
+    lock.close()
   }
+}
   function cancel(id){
     if(!db.prepare("UPDATE jobs SET status='cancelled' WHERE id=? AND status IN ('queued','running')").run(id).changes)return false
     log(id,'omega','cancelled')
@@ -128,5 +166,11 @@ export function open(root='runs'){
     }
   }
   const list=()=>db.prepare('SELECT id,status FROM jobs ORDER BY rowid DESC').all()
-  return {enqueue,snapshot,drain,retry,cancel,list,close:()=>db.close()}
+  const summaries=()=>db.prepare(
+    "SELECT id,status,substr(json_extract(job,'$.description'),1,70) AS title,"+
+    "json_extract(result,'$.opportunity.selected.score') AS score,"+
+    "json_extract(result,'$.opportunity.selected.title') AS project,"+
+    "(SELECT at FROM events WHERE events.id=jobs.id ORDER BY seq LIMIT 1) AS at FROM jobs"
+  ).all()
+  return {summaries,enqueue,snapshot,drain,retry,cancel,list,close:()=>db.close()}
 }

@@ -1,0 +1,691 @@
+{
+  "id": "8acbdc57a22f7d99cd0c006a43e05779e7f9d77e25747b6b7bf95c5b6d994538",
+  "title": "Energy operations · Site budget dashboard",
+  "status": "verified",
+  "events": [
+    {
+      "at": "2026-12-23T06:43:54.041Z",
+      "role": "omega",
+      "event": "queued"
+    },
+    {
+      "at": "2026-12-23T06:43:54.058Z",
+      "role": "omega",
+      "event": "started"
+    },
+    {
+      "at": "2026-12-23T06:43:54.109Z",
+      "role": "cache",
+      "event": "research miss"
+    },
+    {
+      "at": "2026-12-23T06:43:54.113Z",
+      "role": "cache",
+      "event": "profile miss"
+    },
+    {
+      "at": "2026-12-23T06:43:54.646Z",
+      "role": "scout",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-23T06:44:05.919Z",
+      "role": "scout",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-23T06:44:05.931Z",
+      "role": "adaptive",
+      "event": "extended dashboard"
+    },
+    {
+      "at": "2026-12-23T06:44:05.947Z",
+      "role": "architect",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-23T06:44:21.607Z",
+      "role": "architect",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-23T06:44:21.618Z",
+      "role": "challenge",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-23T06:44:25.456Z",
+      "role": "challenge",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-23T06:44:25.468Z",
+      "role": "builder",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-23T06:44:34.230Z",
+      "role": "builder",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-23T06:44:34.241Z",
+      "role": "reviewer",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-23T06:44:42.556Z",
+      "role": "reviewer",
+      "event": "approved"
+    },
+    {
+      "at": "2026-12-23T06:44:42.565Z",
+      "role": "quality",
+      "event": "Repository main gate OK"
+    },
+    {
+      "at": "2026-12-23T06:44:42.573Z",
+      "role": "pitcher",
+      "event": "attempt 1"
+    },
+    {
+      "at": "2026-12-23T06:44:46.911Z",
+      "role": "pitcher",
+      "event": "completed"
+    },
+    {
+      "at": "2026-12-23T06:44:46.924Z",
+      "role": "omega",
+      "event": "verified"
+    }
+  ],
+  "state": {
+    "scout": {
+      "brief": "Must-have: TypeScript and a site energy dashboard for facilities staff to prioritize budget overruns. Python is helpful, not required. Profile-listed matches: TypeScript and Python. Company evidence: unavailable; no company-page claims are assumed. Input permits up to 1,000 uniquely named sites, with integer actual and budget kWh from 0 to 10,000; empty lists are valid. Return exactly totalActual, totalBudget, and overruns, including only sites with actual greater than budget, sorted by excess descending with input-order ties. Totals are at most 10,000,000 and excess at most 10,000, so binary64 integer arithmetic is exact throughout. No external calls or personal data. Other qualifications are unknown."
+    },
+    "opportunity": {
+      "matched": [
+        "TypeScript",
+        "Python"
+      ],
+      "gaps": [],
+      "requirements": [
+        "TypeScript required",
+        "Python helpful",
+        "Create a site energy dashboard for facilities staff to prioritize budget overruns.",
+        "Input {sites:[{name,actual,budget}]} unique names, integer kWh 0 to 10000.",
+        "Return exactly {totalActual,totalBudget,overruns} where overruns lists only over-budget sites as {name,excess} sorted by excess descending with ties in input order.",
+        "Allow empty lists.",
+        "No external calls or personal data."
+      ],
+      "ideas": [
+        {
+          "title": "Facility Budget Overrun Dashboard",
+          "kind": "dashboard",
+          "requirement": "Create a site energy dashboard for facilities staff to prioritize budget overruns.",
+          "benefit": "Give facilities staff a ranked view of sites exceeding their energy budgets.",
+          "scores": {
+            "relevance": 70,
+            "feasibility": 100,
+            "usefulness": 60,
+            "differentiation": 80
+          },
+          "score": 78
+        },
+        {
+          "title": "Energy Totals and Overrun Calculator",
+          "kind": "utility",
+          "requirement": "Return exactly {totalActual,totalBudget,overruns} where overruns lists only over-budget sites as {name,excess} sorted by excess descending with ties in input order.",
+          "benefit": "Produce consistent totals and a stable priority list for the dashboard without external calls.",
+          "scores": {
+            "relevance": 70,
+            "feasibility": 100,
+            "usefulness": 60,
+            "differentiation": 40
+          },
+          "score": 68
+        }
+      ],
+      "selected": {
+        "title": "Facility Budget Overrun Dashboard",
+        "kind": "dashboard",
+        "requirement": "Create a site energy dashboard for facilities staff to prioritize budget overruns.",
+        "benefit": "Give facilities staff a ranked view of sites exceeding their energy budgets.",
+        "scores": {
+          "relevance": 70,
+          "feasibility": 100,
+          "usefulness": 60,
+          "differentiation": 80
+        },
+        "score": 78
+      },
+      "complexity": "extended",
+      "confidence": 75,
+      "reason": "Scores average requirement relevance, listed-skill feasibility, practical benefit and role-specific title terms. Each evidence source adds 25 points (brief, exact requirement, named skill, page quote).",
+      "needsClarification": false
+    },
+    "plan": {
+      "problem": "Facilities staff need a practical way to prioritize sites exceeding their energy budgets. This TypeScript-oriented dashboard contract turns site energy readings into ranked overrun actions, directly addressing the requirement for a site energy dashboard. Python is optional and is not needed by the contract.",
+      "contract": "A pure synchronous function accepts one parsed JSON object with exactly one property, sites, and returns exactly {totalActual,totalBudget,overruns}. sites is an array of 0 to 1,000 records, each with exactly {name,actual,budget}. Assume names are nonempty, case-sensitive strings unique by exact string equality; this narrow naming assumption can be revised independently. Names must not contain personal data. actual and budget are binary64 JSON numbers that must be integers from 0 through 10,000 inclusive, representing kWh. Reject invalid inputs, including duplicate names, extra or missing properties, noninteger or out-of-range quantities, and arrays exceeding 1,000 records; no particular error representation is prescribed because rejection is not a successful JSON output. totalActual and totalBudget are the respective sums across all sites. overruns contains exactly {name,excess} for each site whose actual exceeds its budget, where excess is actual minus budget. Sort by excess descending, preserving input order for ties. Empty input returns zero totals and an empty overruns array. Every input quantity and intermediate sum is an exact nonnegative binary64 integer; totals are at most 10,000,000 and excess is at most 10,000, all within JavaScript's safe integer range. No rounding, external calls, personal-data processing, forecasts, budget recommendations, or company-specific claims are in scope.",
+      "cases": [
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "North",
+                "actual": 170,
+                "budget": 100
+              },
+              {
+                "name": "South",
+                "actual": 90,
+                "budget": 100
+              },
+              {
+                "name": "West",
+                "actual": 200,
+                "budget": 100
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 460,
+            "totalBudget": 300,
+            "overruns": [
+              {
+                "name": "West",
+                "excess": 100
+              },
+              {
+                "name": "North",
+                "excess": 70
+              }
+            ]
+          }
+        },
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "Maximum",
+                "actual": 10000,
+                "budget": 0
+              },
+              {
+                "name": "Zero",
+                "actual": 0,
+                "budget": 10000
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 10000,
+            "totalBudget": 10000,
+            "overruns": [
+              {
+                "name": "Maximum",
+                "excess": 10000
+              }
+            ]
+          }
+        },
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "First",
+                "actual": 10,
+                "budget": 5
+              },
+              {
+                "name": "Equal",
+                "actual": 5,
+                "budget": 5
+              },
+              {
+                "name": "Second",
+                "actual": 8,
+                "budget": 3
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 23,
+            "totalBudget": 13,
+            "overruns": [
+              {
+                "name": "First",
+                "excess": 5
+              },
+              {
+                "name": "Second",
+                "excess": 5
+              }
+            ]
+          }
+        },
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "A",
+                "actual": 1,
+                "budget": 0
+              },
+              {
+                "name": "a",
+                "actual": 0,
+                "budget": 1
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 1,
+            "totalBudget": 1,
+            "overruns": [
+              {
+                "name": "A",
+                "excess": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "build": {
+      "code": "function solve(input){const validObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);const exactKeys=(x,keys)=>validObject(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(x,k));if(!exactKeys(input,['sites'])||!Array.isArray(input.sites)||input.sites.length>1000)throw new Error('Invalid input');const names=new Set();let totalActual=0,totalBudget=0;const ranked=[];for(let i=0;i<input.sites.length;i++){const site=input.sites[i];if(!exactKeys(site,['name','actual','budget'])||typeof site.name!=='string'||site.name.length===0||names.has(site.name)||!Number.isInteger(site.actual)||site.actual<0||site.actual>10000||!Number.isInteger(site.budget)||site.budget<0||site.budget>10000)throw new Error('Invalid site');names.add(site.name);totalActual+=site.actual;totalBudget+=site.budget;if(site.actual>site.budget)ranked.push({name:site.name,excess:site.actual-site.budget,index:i});}ranked.sort((a,b)=>b.excess-a.excess||a.index-b.index);return {totalActual,totalBudget,overruns:ranked.map(({name,excess})=>({name,excess}))};}"
+    },
+    "review": {
+      "approved": true,
+      "findings": "The implementation satisfies the stated contract, including validation, stable tie ordering, and safe integer arithmetic. All supplied tests passed."
+    },
+    "tests": {
+      "results": [
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "North",
+                "actual": 170,
+                "budget": 100
+              },
+              {
+                "name": "South",
+                "actual": 90,
+                "budget": 100
+              },
+              {
+                "name": "West",
+                "actual": 200,
+                "budget": 100
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 460,
+            "totalBudget": 300,
+            "overruns": [
+              {
+                "name": "West",
+                "excess": 100
+              },
+              {
+                "name": "North",
+                "excess": 70
+              }
+            ]
+          },
+          "actual": {
+            "totalActual": 460,
+            "totalBudget": 300,
+            "overruns": [
+              {
+                "name": "West",
+                "excess": 100
+              },
+              {
+                "name": "North",
+                "excess": 70
+              }
+            ]
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "Maximum",
+                "actual": 10000,
+                "budget": 0
+              },
+              {
+                "name": "Zero",
+                "actual": 0,
+                "budget": 10000
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 10000,
+            "totalBudget": 10000,
+            "overruns": [
+              {
+                "name": "Maximum",
+                "excess": 10000
+              }
+            ]
+          },
+          "actual": {
+            "totalActual": 10000,
+            "totalBudget": 10000,
+            "overruns": [
+              {
+                "name": "Maximum",
+                "excess": 10000
+              }
+            ]
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "First",
+                "actual": 10,
+                "budget": 5
+              },
+              {
+                "name": "Equal",
+                "actual": 5,
+                "budget": 5
+              },
+              {
+                "name": "Second",
+                "actual": 8,
+                "budget": 3
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 23,
+            "totalBudget": 13,
+            "overruns": [
+              {
+                "name": "First",
+                "excess": 5
+              },
+              {
+                "name": "Second",
+                "excess": 5
+              }
+            ]
+          },
+          "actual": {
+            "totalActual": 23,
+            "totalBudget": 13,
+            "overruns": [
+              {
+                "name": "First",
+                "excess": 5
+              },
+              {
+                "name": "Second",
+                "excess": 5
+              }
+            ]
+          },
+          "passed": true
+        },
+        {
+          "input": {
+            "sites": [
+              {
+                "name": "A",
+                "actual": 1,
+                "budget": 0
+              },
+              {
+                "name": "a",
+                "actual": 0,
+                "budget": 1
+              }
+            ]
+          },
+          "expected": {
+            "totalActual": 1,
+            "totalBudget": 1,
+            "overruns": [
+              {
+                "name": "A",
+                "excess": 1
+              }
+            ]
+          },
+          "actual": {
+            "totalActual": 1,
+            "totalBudget": 1,
+            "overruns": [
+              {
+                "name": "A",
+                "excess": 1
+              }
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "report": {
+      "pitch": "Your brief mentions site energy dashboard. I’d like to build on my interest in TypeScript through this role. I put together a small prototype that passed 4 acceptance cases. Would you try the working sample and tell me which edge case matters most to your team?",
+      "limitations": "These checks cover the specified examples only. They do not establish production readiness."
+    },
+    "quality": {
+      "status": "OK",
+      "at": "2026-12-23T06:25:11+0000",
+      "url": "https://sonarcloud.io/dashboard?id=RedYellowBit_proof-of-work",
+      "open": 0
+    },
+    "iterations": [
+      {
+        "passed": 4,
+        "errors": 0,
+        "approved": true,
+        "repairReason": null
+      }
+    ]
+  },
+  "independent": {
+    "results": [
+      {
+        "input": {
+          "sites": []
+        },
+        "expected": {
+          "totalActual": 0,
+          "totalBudget": 0,
+          "overruns": []
+        },
+        "actual": {
+          "totalActual": 0,
+          "totalBudget": 0,
+          "overruns": []
+        },
+        "passed": true
+      },
+      {
+        "input": {
+          "sites": [
+            {
+              "name": "Site0",
+              "actual": 0,
+              "budget": 0
+            }
+          ]
+        },
+        "expected": {
+          "totalActual": 0,
+          "totalBudget": 0,
+          "overruns": []
+        },
+        "actual": {
+          "totalActual": 0,
+          "totalBudget": 0,
+          "overruns": []
+        },
+        "passed": true
+      },
+      {
+        "input": {
+          "sites": [
+            {
+              "name": "Site0",
+              "actual": 54,
+              "budget": 23
+            },
+            {
+              "name": "Site1",
+              "actual": 55,
+              "budget": 24
+            },
+            {
+              "name": "Site2",
+              "actual": 10000,
+              "budget": 0
+            },
+            {
+              "name": "Site3",
+              "actual": 120,
+              "budget": 121
+            }
+          ]
+        },
+        "expected": {
+          "totalActual": 10229,
+          "totalBudget": 168,
+          "overruns": [
+            {
+              "name": "Site2",
+              "excess": 10000
+            },
+            {
+              "name": "Site0",
+              "excess": 31
+            },
+            {
+              "name": "Site1",
+              "excess": 31
+            }
+          ]
+        },
+        "actual": {
+          "totalActual": 10229,
+          "totalBudget": 168,
+          "overruns": [
+            {
+              "name": "Site2",
+              "excess": 10000
+            },
+            {
+              "name": "Site0",
+              "excess": 31
+            },
+            {
+              "name": "Site1",
+              "excess": 31
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "input": {
+          "sites": [
+            {
+              "name": "Site0",
+              "actual": 1,
+              "budget": 2
+            },
+            {
+              "name": "Site1",
+              "actual": 3,
+              "budget": 2
+            },
+            {
+              "name": "Site2",
+              "actual": 0,
+              "budget": 10000
+            }
+          ]
+        },
+        "expected": {
+          "totalActual": 4,
+          "totalBudget": 10004,
+          "overruns": [
+            {
+              "name": "Site1",
+              "excess": 1
+            }
+          ]
+        },
+        "actual": {
+          "totalActual": 4,
+          "totalBudget": 10004,
+          "overruns": [
+            {
+              "name": "Site1",
+              "excess": 1
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "input": {
+          "sites": [
+            {
+              "name": "Site0",
+              "actual": 10000,
+              "budget": 10000
+            },
+            {
+              "name": "Site1",
+              "actual": 0,
+              "budget": 10000
+            },
+            {
+              "name": "Site2",
+              "actual": 4,
+              "budget": 3
+            }
+          ]
+        },
+        "expected": {
+          "totalActual": 10004,
+          "totalBudget": 20003,
+          "overruns": [
+            {
+              "name": "Site2",
+              "excess": 1
+            }
+          ]
+        },
+        "actual": {
+          "totalActual": 10004,
+          "totalBudget": 20003,
+          "overruns": [
+            {
+              "name": "Site2",
+              "excess": 1
+            }
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "verifiedAt": "2026-12-23T06:44:47.037Z"
+}

@@ -26,13 +26,29 @@ For a third example, run `node --test test/podcast.test.mjs`. The [podcast bench
 
 ## How it works
 
+Try **Energy dashboard** on the public site. Paste spreadsheet rows with the headers name, actual and budget, separated by tabs. Run the tool, filter overruns and download CSV. Open Research for the ranked ideas or Pitch for an editable application ZIP with an offline app, source, checks and interview notes.
+
 Paste a role, your skills and optionally a public company page. Scout gathers evidence. Architect narrows it down to one problem and writes acceptance cases. Builder writes a JavaScript function. Reviewer runs it in fresh QuickJS WebAssembly contexts and can ask for two rounds of fixes. Pitcher drafts a message and **The Morning Proof**, including what failed.
 
 [Omega](https://github.com/future-agi/omega) coordinates the handoffs. SQLite stores checkpoints. If the worker dies, completed steps replay from disk. The interrupted call can run again. [Tirion](https://www.tirioncode.com/reference/automate/headless/) generated the prototypes, report formatter, reference oracle and rolling prediction baseline. I used OpenAI Codex for research, implementation, review and testing, and Tirion with a ChatGPT subscription for development and runtime responses.
 
-The two tools passed 12 and 8 checks respectively. [CI](https://github.com/RedYellowBit/proof-of-work/actions) replays both tools and kills a fixture worker to test recovery. The public site ships [reviewed examples](examples). It can save a new brief to your device. Generating your own project runs locally so the public site never needs access to your subscription or files. No applications are sent.
+The first two tools passed 12 and 8 checks respectively. [CI](https://github.com/RedYellowBit/proof-of-work/actions) replays both tools and kills a fixture worker to test recovery. The public site ships [reviewed examples](examples). It can save a new brief to your device. Generating your own project runs locally so the public site never needs access to your subscription or files. No applications are sent.
 
 [SonarQube Cloud](https://sonarcloud.io/dashboard?id=RedYellowBit_proof-of-work) analyzed main automatically. Omega fetched 18 initial findings and sent a Git executable lookup issue to Tirion. After review and fixes, Omega confirmed that issue was closed as fixed. The studio revision passed the gate with zero open issues. Cloud did not report test coverage.
+
+## What changed
+
+Tirion wrote the workflow, ranking, cache, queue, table editor and application package through Omega. Codex integrated and tested them. Two jobs can run together. Research and profile parsing start in parallel. Successful public pages are cached locally for 30 minutes. Scores reflect text matches and available evidence. They cannot verify a skill or predict a hiring decision. Larger jobs get an extra Reviewer case before Builder starts. The repository gate shown with a run covers main only.
+
+I compared the same two synthetic briefs (site budgets and solar inspections) on this laptop against 48a5072. Both versions passed 10 additional QuickJS checks. The [dashboard](examples/energy.json) includes its five extra cases and actual handoffs.
+
+| Two jobs | Elapsed | Tirion calls | Prompt characters | Approved |
+| --- | ---: | ---: | ---: | ---: |
+| Stable, serial | 73.6 s | 10 | 51,439 | 2 |
+| First parallel attempt | 88.6 s | 16 | 60,965 | 1 |
+| After fixing review | 52.9 s | 12 | 39,196 | 2 |
+
+Reviewer kept changing its mind about empty site names. Tirion changed it to check the resolved contract. One run per version, including network waits. The company page was unavailable. No token counts were measured.
 
 ## Setup
 
@@ -60,6 +76,6 @@ Run `node verify-run.mjs` to check the published timestamps, handoffs and totals
 
 [Read the follow-up](docs/follow-up.md) or run `node validation.mjs`. Tirion wrote the candidate rules, queue fixes and tests through Omega. Codex coordinated the run, adapted the code and checked the results. Halving the projected trend cut false warnings by 4,631 on historical validation but missed 238 more events. I kept the running field experiment unchanged.
 
-For quality work, `node sonar.mjs propose` reads public findings, asks Tirion for a candidate edit if applicable and tests the current checkout. Inspect the candidate before applying it. Recheck the actual gate after pushing.
+For quality work, `node sonar.mjs propose` reads public findings, asks Tirion for a candidate edit if applicable and tests the current checkout. Set PROOF_PR to a PR number to inspect that change instead. Proposals and gate snapshots stay under runs/quality locally. Inspect the candidate before applying it. [PR 6](https://github.com/RedYellowBit/proof-of-work/pull/6) used that path for a profile parser performance warning. Recheck the actual gate after pushing.
 
 [MIT license](LICENSE)
