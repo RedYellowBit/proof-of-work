@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import {agent,agentStep,defineWorkflow,createOmega} from '@future-agi/omega-core'
 import {review} from './review.mjs'
 import {research,companyURL} from './research.mjs'
@@ -77,8 +78,27 @@ function check(role,a){
   if(role==='pitcher'&&!validText(a.limitations))throw Error('Missing limitations')
 }
 export function builderView(state) {
-  if (state.tests?.passed === false) return state;
-  return { ...state, tests: undefined, plan: { ...state.plan, cases: state.plan.cases.slice(0, -1) } };
+  const cases = state.plan.cases;
+  const hiddenInput = cases.at(-1)?.input;
+  const results = state.tests?.results;
+  const failed = state.tests?.passed === false;
+
+  // Legacy checkpoints did not record individual results.
+  if (failed && (!Array.isArray(results) || results.length === 0)) return state;
+
+  const hiddenFailed = failed && results.some(result =>
+    result.passed === false && isDeepStrictEqual(result.input, hiddenInput)
+  );
+  if (hiddenFailed) return state;
+
+  const isHidden = item => isDeepStrictEqual(item.input, hiddenInput);
+  return {
+    ...state,
+    plan: { ...state.plan, cases: cases.filter(item => !isHidden(item)) },
+    tests: failed
+      ? { ...state.tests, results: results.filter(item => !isHidden(item)) }
+      : undefined
+  };
 }
 async function step(role,state,ask){
   if(state.review?.approved&&['builder','reviewer'].includes(role))return state
