@@ -8,6 +8,8 @@ I once built a working hiring pitch for a startup instead of just sending my ré
 
 ![The studio starts with a job description](docs/overview.png)
 
+[Tirion and Omega evidence](docs/verification.md) · [Recovery log](runs/public/handoffs.jsonl) · [Forecast comparison](docs/follow-up.md) · [SonarCloud](https://sonarcloud.io/dashboard?id=RedYellowBit_proof-of-work)
+
 ## Try this experiment
 
 I used a [Domyn AI Engineering and Research internship listing](https://www.linkedin.com/jobs/view/ai-engineering-and-research-intern-at-domyn-4440447395) as a brief. The role involved evaluating models on financial data. [Domyn describes](https://www.domyn.com/) how important it is to trace decisions in regulated industries.
