@@ -3,31 +3,12 @@ import {execFileSync} from 'node:child_process'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {tirion} from './model.mjs'
 
-const org='redyellowbit'
-const request=async(path,params)=>{
-  const url=new URL('https://sonarcloud.io/api/'+path)
-  url.search=new URLSearchParams(params)
-  const r=await fetch(url,{signal:AbortSignal.timeout(20000)})
-  if(!r.ok)throw Error(path+' HTTP '+r.status)
-  return r.json()
-}
-const metrics='bugs,vulnerabilities,security_hotspots,code_smells,duplicated_lines_density,coverage,ncloc'
+import {inspect as inspectMain} from './quality.mjs'
 async function inspect(){
-  const {components}=await request('components/search',{organization:org,qualifiers:'TRK',ps:100})
-  const project=components.find(p=>p.key.toLowerCase()==='redyellowbit_proof-of-work'||p.name.toLowerCase()==='proof-of-work')
-  if(!project)throw Error('No public proof-of-work project in redyellowbit')
-  const key=project.key
-  const {branches}=await request('project_branches/list',{project:key})
-  const main=branches.find(b=>b.isMain&&b.name==='main')
-  if(!main?.analysisDate)throw Error('No analysis of main')
-  const [gate,measures,issues]=await Promise.all([
-    request('qualitygates/project_status',{projectKey:key,branch:'main'}),
-    request('measures/component',{component:key,metricKeys:metrics,branch:'main'}),
-    request('issues/search',{componentKeys:key,resolved:'false',branch:'main',ps:100})])
-  const summary={url:'https://sonarcloud.io/dashboard?id='+encodeURIComponent(key),status:gate.projectStatus.status,
-    at:main.analysisDate,measures:Object.fromEntries(measures.component.measures.map(m=>[m.metric,m.value])),conditions:gate.projectStatus.conditions}
+  const result=await inspectMain()
+  const {summary}=result
   writeFileSync('quality.json',JSON.stringify(summary,null,2)+'\n')
-  return {summary,issues:issues.issues.map(i=>({key:i.key,path:i.component.slice(key.length+1),line:i.line,rule:i.rule,message:i.message}))}
+  return result
 }
 const dir='runs/quality/'+Date.now()
 mkdirSync(dir,{recursive:true})

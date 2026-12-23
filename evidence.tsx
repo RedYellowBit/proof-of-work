@@ -24,12 +24,15 @@ export function downloadSource(state:Data){
  download('proof-source.zip',new Uint8Array(files),'application/zip')
 }
 export async function saveTool(title:string,code:string,initial:Data){
+ download('proof.html',await toolHTML(title,code,initial),'text/html')
+}
+export async function toolHTML(title:string,code:string,initial:Data){
  const payload=JSON.stringify({title,code,initial}).replaceAll('<','\\u003c')
  const js=await fetch('./portable.js')
  if(!js.ok)throw Error()
  const css=Array.from(document.styleSheets).flatMap(s=>Array.from(s.cssRules).filter(r=>r.type!==CSSRule.FONT_FACE_RULE).map(r=>r.cssText)).join('')
  const bundle=(await js.text()).replace(/<\/script/gi,'<\\/script')
- download('proof.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'"><title>ProofOfWork</title><style>'+css+'</style><div id="root"></div><script type="application/json" id="payload">'+payload+'</script><script>'+bundle+'</script>','text/html')
+ return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'unsafe-inline\'"><title>ProofOfWork</title><style>'+css+'</style><div id="root"></div><script type="application/json" id="payload">'+payload+'</script><script>'+bundle+'</script>'
 }
 const intent:Record<string,string>={scout:'Read the role and sources',architect:'Choose a problem and test cases',builder:'Write a working sample',reviewer:'Run tests and check the code',pitcher:'Draft the pitch and report'}
 const roles=['scout','architect','builder','reviewer','pitcher']
@@ -77,12 +80,13 @@ export function Report({job:j}:{job:Data}){
  ['Prototype',s?.build?(j.id.startsWith('a23c829b')?'Risk flag evaluator · synthetic data':s.plan.problem):'Pending'],
  ['Verification',tests.length?tests.filter((r:Data)=>r.passed).length+' of '+tests.length+' cases passed. '+(j.verifiedAt?'Independent replay '+stamp(j.verifiedAt):''):'Pending'],
  ['Corrections',count('changes requested')+' change requests · '+Math.max(0,repairs)+' revisions · '+(count('attempt failed')+count('check Tirion login or quota'))+' failed attempts · '+count('recovered')+' recoveries'],
- ['Repository quality',quality.status+' '+quality.url+' '+Object.entries(quality.measures).map(([k,v])=>k+' '+v).join(', ')],
+ ['Repository quality',s?.quality?['Main branch',s.quality.status,s.quality.url,s.quality.at].filter(Boolean).join(' · '):quality.status+' '+quality.url+' '+Object.entries(quality.measures).map(([k,v])=>k+' '+v).join(', ')],
  ['Limitations',s?.report?.limitations??'Report pending.'],
  ['Pending approvals','No applications or messages sent. Sharing requires your review.'],
  ['Next action',j.status==='verified'?'Review the hiring pitch before sharing.':j.status==='blocked'?'Inspect the event log and resolve the blocker.':'Check the latest review before sharing.'],
  ['Evidence',[s?.source?.url,j.id.startsWith('a23c829b')?roleLink:'','https://github.com/RedYellowBit/proof-of-work',j.id].filter(Boolean).join('\n')]
  ]
+ if(s?.opportunity?.selected)sections.splice(5,0,['Project choice',s.opportunity.selected.title+' · '+s.opportunity.complexity+' · evidence score '+s.opportunity.confidence+'/100. '+s.opportunity.selected.benefit])
  if(j.study)sections.splice(6,0,['Overnight study',j.study.checks+' snapshots · '+j.study.checkedRuns+' overlapping records tested · '+j.study.errors+' errors. Observation includes idle time. '+(j.study.analyses[0]?.assessment??'')])
  if(j.experiment)sections.splice(6,0,['Prospective study',experimentText(j.experiment)])
  const text=['The Morning Proof',...sections.map(([k,v])=>k+'\n'+v)].join('\n\n')

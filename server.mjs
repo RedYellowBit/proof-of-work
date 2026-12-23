@@ -55,10 +55,7 @@ createServer(async(req,res)=>{
     if(req.headers.host!==host)throw Error()
     const path=req.url
     if(req.method==='GET'){
-      if(path==='/jobs')return send([...queue.list(),...shift?.list()??[]].map(row=>{
-        const job=lookup(row.id)
-        return {...row,title:job.state?.job?.description.slice(0,70),at:job.events[0]?.at}
-      }).sort((a,b)=>String(b.at).localeCompare(String(a.at))))
+      if(path==='/jobs')return send([...queue.summaries(),...shift?.summaries()??[]].sort((a,b)=>String(b.at).localeCompare(String(a.at))))
       if(path.startsWith('/jobs/'))return send(assignment(path.slice(6)))
       if(path==='/'||path==='/portable.js'||/^\/assets\/[\w.-]+\.(js|css|woff2)$/.test(path)){
         const file=path==='/'?'dist/index.html':'dist'+path
