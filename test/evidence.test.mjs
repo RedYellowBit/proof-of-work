@@ -37,3 +37,10 @@ test('source metadata and unavailable pages cannot substantiate claims', () => {
   assert.equal(verifyQuotes({status:'Unavailable'}, {quotes:['Hello']}),false)
   assert.equal(verifyQuotes({status:'Unavailable'}, {quotes:[]}),true)
 })
+
+test('canonical inputs distinguish Unicode keys that collate equally',()=>{
+  const a='\u00e9',b='e\u0301'
+  const first={input:{[a]:1,[b]:2},expected:true}
+  const reversed={input:{[b]:2,[a]:1},expected:true}
+  assert.equal(distinctCases([first,reversed,{input:1,expected:true}]),false)
+})

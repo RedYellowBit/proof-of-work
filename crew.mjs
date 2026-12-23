@@ -37,7 +37,7 @@ export function distinctCases(cases) {
       result = '[' + Array.from(value, canonical).join(',') + ']';
     } else {
       if (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) throw Error('Invalid object');
-      result = '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+      result = '{' + Object.keys(value).sort((a, b) => a.localeCompare(b) || Number(a > b) - Number(a < b)).map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
     }
     active.delete(value);
     return result;
