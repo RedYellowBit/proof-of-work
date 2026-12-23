@@ -76,6 +76,6 @@ Run `node verify-run.mjs` to check the published timestamps, handoffs and totals
 
 [Read the follow-up](docs/follow-up.md) or run `node validation.mjs`. Tirion wrote the candidate rules, queue fixes and tests through Omega. Codex coordinated the run, adapted the code and checked the results. Halving the projected trend cut false warnings by 4,631 on historical validation but missed 238 more events. I kept the running field experiment unchanged.
 
-For quality work, `node sonar.mjs propose` reads public findings, asks Tirion for a candidate edit if applicable and tests the current checkout. Inspect the candidate before applying it. Recheck the actual gate after pushing.
+For quality work, `node sonar.mjs propose` reads public findings, asks Tirion for a candidate edit if applicable and tests the current checkout. Set PROOF_PR to a PR number to inspect that change instead. Proposals and gate snapshots stay under runs/quality locally. Inspect the candidate before applying it. [PR 6](https://github.com/RedYellowBit/proof-of-work/pull/6) used that path for a profile parser performance warning. Recheck the actual gate after pushing.
 
 [MIT license](LICENSE)

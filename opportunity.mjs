@@ -16,7 +16,7 @@ export function profileItems(profile) {
   const result = [];
   let section = false;
   for (const line of profile.slice(0, 12000).split(/\r?\n/)) {
-    const heading = line.match(/^\s*(?:#{1,6}\s*)?(skills|projects)\s*:\s*(.*)$/i);
+    const heading = line.match(/^\s*(?:#{1,6}\s*)?(skills|projects)\s*:\s*(\S.*|)$/i);
     const bareHeading = line.match(/^\s*(?:#{1,6}\s*)?(skills|projects)\s*$/i);
     if (heading || bareHeading) section = true;
     else if (/^\s*#{1,6}\s+|^\s*[A-Za-z][\w ]{0,40}:\s*/.test(line)) section = false;

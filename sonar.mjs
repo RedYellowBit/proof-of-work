@@ -3,11 +3,11 @@ import {execFileSync} from 'node:child_process'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {tirion} from './model.mjs'
 
-import {inspect as inspectMain} from './quality.mjs'
+import {inspect as inspectMain,request} from './quality.mjs'
 async function inspect(){
-  const result=await inspectMain()
+  const result=await inspectMain(process.env.PROOF_PR)
   const {summary}=result
-  writeFileSync('quality.json',JSON.stringify(summary,null,2)+'\n')
+  writeFileSync(dir+'/quality.json',JSON.stringify(summary,null,2)+'\n')
   return result
 }
 const dir='runs/quality/'+Date.now()

@@ -15,6 +15,7 @@ const scout = {
 };
 
 test('profile accepts explicit lists, not prose, credentials or URLs', () => {
+  assert.deepEqual(profileItems('Skills: ' + ' '.repeat(9000) + '\n- JavaScript'), ['JavaScript']);
   assert.deepEqual(profileItems('I know Go.\nSkills: Python, SQL; https://example.com\nProjects:\n- Sales dashboard\nEducation: Degree'), ['Python', 'SQL', 'Sales dashboard']);
 });
 
