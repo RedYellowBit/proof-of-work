@@ -104,7 +104,8 @@ function App(){
  {page==='Work'&&(job?<Work key={id} job={job} tab={tab} change={change} retry={()=>post('/retry',{id}).catch(()=>warn('Retry unavailable'))}/>:<p role="status">Loading your assignment…</p>)}
  {page==='Settings'&&<><h1>Settings</h1><button onClick={()=>theme(!dark)}>{dark?'Light':'Dark'} mode</button>
  <h2>{demo?'Public demo':'Private workspace'}</h2><p>{demo?'Try two verified projects in your browser. Saved job briefs stay on your device. New projects require the local app.':'Submitted information goes to Tirion through your ChatGPT plan. Check your résumé for sensitive information before starting.'}</p>
- <a href="https://github.com/RedYellowBit/proof-of-work#setup">Setup instructions ↗</a><h2>Repository health</h2><Quality/></>}
+ <a href="https://github.com/RedYellowBit/proof-of-work#setup">Setup instructions ↗</a><h2>Repository health</h2><Quality/>
+ <p><a href="https://github.com/RedYellowBit/proof-of-work/blob/main/runs/public/morning.md">Overnight Morning Proof ↗</a> · <a href="https://github.com/RedYellowBit/proof-of-work/blob/main/docs/follow-up.md">Forecast comparison ↗</a> · <a href="https://github.com/RedYellowBit/proof-of-work/blob/main/docs/verification.md">Tirion and Omega evidence ↗</a></p></>}
  </main><footer>ProofOfWork <span>Independent career studio</span><a href="https://github.com/RedYellowBit/proof-of-work">GitHub ↗</a></footer></>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

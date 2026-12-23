@@ -48,7 +48,7 @@ npm start
 
 Visit http://127.0.0.1:4188, paste a job and choose **Build my proof**. Your skills, résumé text, GitHub profile link and company page are optional. Leave out sensitive details. Model requests include what you enter and any public page excerpt. Private runs stay under `runs/`. Use the app to try generated code instead of running it directly on your machine.
 
-For batch jobs use `node worker.mjs runs/jobs.json` with an array of objects containing `description`, `profile` and optional `url`. Restart with `node worker.mjs`. **Save profile** downloads your skills and GitHub link as a private JSON file. Choose **Load profile** to reuse it. Résumé text is excluded. For more precise draft pitches, separate skills with commas. Review every draft before sharing. The source ZIP includes test data, so review it before sharing. See [security checks](SECURITY.md).
+For batch jobs use `node worker.mjs runs/jobs.json` with an array of objects containing `description`, `profile` and optional `url`. Restart with `node worker.mjs`. **Save profile** downloads your skills and GitHub link as a private JSON file. Choose **Load profile** to reuse it. Résumé text is excluded. For more precise draft pitches, separate skills with commas. A malformed final response retries only Pitcher. Review every draft before sharing. The source ZIP includes test data, so review it before sharing. See [security checks](SECURITY.md).
 
 ## Overnight runs
 
