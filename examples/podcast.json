@@ -1,0 +1,65 @@
+{
+  "code": "function solve(input){if(input===null||typeof input!=='object'||Array.isArray(input)||!Number.isInteger(input.duration)||input.duration<1||input.duration>7200||!Array.isArray(input.chapters)||input.chapters.length>500)throw new TypeError('Invalid input');const duration=input.duration;const changes=new Int32Array(duration+1);for(const chapter of input.chapters){if(chapter===null||typeof chapter!=='object'||Array.isArray(chapter)||!Number.isInteger(chapter.start)||!Number.isInteger(chapter.end)||chapter.start<0||chapter.start>=chapter.end||chapter.end>duration)throw new TypeError('Invalid chapter');changes[chapter.start]++;changes[chapter.end]--;}let coverage=0,gapSeconds=0,overlapSeconds=0;for(let second=0;second<duration;second++){coverage+=changes[second];if(coverage===0)gapSeconds++;else if(coverage>=2)overlapSeconds++;}return {gapSeconds,overlapSeconds};}",
+  "cases": [
+    {
+      "input": {
+        "duration": 10,
+        "chapters": [
+          {
+            "start": 5,
+            "end": 8
+          },
+          {
+            "start": 0,
+            "end": 3
+          },
+          {
+            "start": 2,
+            "end": 6
+          }
+        ]
+      },
+      "expected": {
+        "gapSeconds": 2,
+        "overlapSeconds": 2
+      }
+    },
+    {
+      "input": {
+        "duration": 7200,
+        "chapters": []
+      },
+      "expected": {
+        "gapSeconds": 7200,
+        "overlapSeconds": 0
+      }
+    },
+    {
+      "input": {
+        "duration": 6,
+        "chapters": [
+          {
+            "start": 0,
+            "end": 6
+          },
+          {
+            "start": 1,
+            "end": 5
+          },
+          {
+            "start": 1,
+            "end": 5
+          },
+          {
+            "start": 5,
+            "end": 6
+          }
+        ]
+      },
+      "expected": {
+        "gapSeconds": 0,
+        "overlapSeconds": 5
+      }
+    }
+  ]
+}
